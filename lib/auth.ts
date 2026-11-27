@@ -1,29 +1,22 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { dbReady, queryOne } from "@/lib/db";
+import { getSessionUserId } from "@/lib/session";
 import type { Profile } from "@/lib/types";
 
-/** The verified auth user for this request, or null. Deduplicated per request. */
-export const getUser = cache(async () => {
-  if (!isSupabaseConfigured) return null;
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  return data.user;
+/** The logged-in user's profile for this request, or null. Deduplicated per request. */
+export const getProfile = cache(async (): Promise<Profile | null> => {
+  if (!(await dbReady())) return null;
+  const userId = await getSessionUserId();
+  if (!userId) return null;
+  return queryOne<Profile>("select * from profiles where id = $1", [userId]);
 });
 
-/** The current user's profile row, or null when logged out. */
-export const getProfile = cache(async (): Promise<Profile | null> => {
-  const user = await getUser();
-  if (!user) return null;
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .maybeSingle();
-  return (data as Profile | null) ?? null;
+/** The logged-in user ({ id, email }), or null. */
+export const getUser = cache(async () => {
+  const profile = await getProfile();
+  return profile ? { id: profile.id, email: profile.email } : null;
 });
 
 function loginUrl(next: string) {

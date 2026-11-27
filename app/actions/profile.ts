@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { query } from "@/lib/db";
 import { getUser, safeNext } from "@/lib/auth";
 import type { FormState } from "@/lib/types";
 
@@ -54,13 +54,16 @@ export async function saveProfile(_prev: FormState | undefined, formData: FormDa
     return { error: "Please enter a valid PIN / postal code." };
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("profiles")
-    .update({ ...profile, profile_completed: true })
-    .eq("id", user.id);
-
-  if (error) return { error: "Could not save your profile. Please try again." };
+  try {
+    const cols = Object.keys(profile);
+    await query(
+      `update profiles set ${cols.map((c, i) => `${c} = $${i + 2}`).join(", ")}, profile_completed = true where id = $1`,
+      [user.id, ...Object.values(profile)],
+    );
+  } catch (err) {
+    console.error("save profile failed", err);
+    return { error: "Could not save your profile. Please try again." };
+  }
 
   revalidatePath("/", "layout");
 

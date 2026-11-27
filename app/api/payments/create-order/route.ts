@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getProfile } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { query, queryOne } from "@/lib/db";
 import { createRazorpayOrder } from "@/lib/razorpay";
 import type { Course } from "@/lib/types";
 
@@ -21,12 +20,10 @@ export async function POST(request: NextRequest) {
   }
 
   // Price always comes from the database, never from the browser.
-  const supabase = await createClient();
-  const { data: course } = await supabase
-    .from("courses")
-    .select("id, title, price_inr, is_published, enrollment_open")
-    .eq("id", courseId)
-    .maybeSingle<Pick<Course, "id" | "title" | "price_inr" | "is_published" | "enrollment_open">>();
+  const course = await queryOne<Pick<Course, "id" | "title" | "price_inr" | "is_published" | "enrollment_open">>(
+    "select id, title, price_inr, is_published, enrollment_open from courses where id::text = $1",
+    [courseId],
+  );
 
   if (!course || !course.is_published) {
     return NextResponse.json({ error: "Course not found." }, { status: 404 });
@@ -35,13 +32,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Enrollment for this course is closed." }, { status: 400 });
   }
 
-  const admin = createAdminClient();
-  const { data: existing } = await admin
-    .from("enrollments")
-    .select("status")
-    .eq("user_id", profile.id)
-    .eq("course_id", course.id)
-    .maybeSingle();
+  const existing = await queryOne<{ status: string }>(
+    "select status from enrollments where user_id = $1 and course_id = $2",
+    [profile.id, course.id],
+  );
 
   if (existing?.status === "active") {
     return NextResponse.json({ enrolled: true });
@@ -54,13 +48,14 @@ export async function POST(request: NextRequest) {
   }
 
   if (course.price_inr === 0) {
-    const { error } = await admin.from("enrollments").insert({
-      user_id: profile.id,
-      course_id: course.id,
-      status: "active",
-      source: "free",
-    });
-    if (error) {
+    try {
+      await query(
+        `insert into enrollments (user_id, course_id, status, source)
+         values ($1, $2, 'active', 'free') on conflict (user_id, course_id) do nothing`,
+        [profile.id, course.id],
+      );
+    } catch (err) {
+      console.error("free enrollment failed", err);
       return NextResponse.json({ error: "Could not enroll. Please try again." }, { status: 500 });
     }
     return NextResponse.json({ enrolled: true });
@@ -74,17 +69,11 @@ export async function POST(request: NextRequest) {
       notes: { user_id: profile.id, course_id: course.id, email: profile.email },
     });
 
-    const { error } = await admin.from("payments").insert({
-      user_id: profile.id,
-      user_email: profile.email,
-      course_id: course.id,
-      course_title: course.title,
-      amount,
-      currency: "INR",
-      razorpay_order_id: order.id,
-      status: "created",
-    });
-    if (error) throw error;
+    await query(
+      `insert into payments (user_id, user_email, course_id, course_title, amount, currency, razorpay_order_id, status)
+       values ($1, $2, $3, $4, $5, 'INR', $6, 'created')`,
+      [profile.id, profile.email, course.id, course.title, amount, order.id],
+    );
 
     return NextResponse.json({
       orderId: order.id,

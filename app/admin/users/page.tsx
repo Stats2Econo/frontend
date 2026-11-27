@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Download, Search } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { query, queryOne } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import type { Profile } from "@/lib/types";
 import Avatar from "@/app/components/ui/Avatar";
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Students" };
 
 const PAGE_SIZE = 50;
 
-type Row = Profile & { enrollments: { count: number }[] };
+type Row = Profile & { enrollment_count: number };
 
 export default async function AdminUsersPage(props: PageProps<"/admin/users">) {
   const searchParams = await props.searchParams;
@@ -19,26 +19,31 @@ export default async function AdminUsersPage(props: PageProps<"/admin/users">) {
   const filter = typeof searchParams.filter === "string" ? searchParams.filter : "all";
   const page = Math.max(1, Number(searchParams.page) || 1);
 
-  const supabase = await createClient();
-  let query = supabase
-    .from("profiles")
-    .select("*, enrollments(count)", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
-
+  const where: string[] = [];
+  const params: unknown[] = [];
   if (q) {
-    // Strip characters that have meaning in PostgREST filter syntax.
-    const term = q.replace(/[,()*%\\]/g, " ");
-    query = query.or(
-      `full_name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%,institution.ilike.%${term}%,city.ilike.%${term}%`,
+    // Escape LIKE wildcards so the search term is matched literally.
+    params.push(`%${q.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`);
+    const p = `$${params.length}`;
+    where.push(
+      `(full_name ilike ${p} or email ilike ${p} or phone ilike ${p} or institution ilike ${p} or city ilike ${p})`,
     );
   }
-  if (filter === "incomplete") query = query.eq("profile_completed", false);
-  if (filter === "admins") query = query.eq("role", "admin");
+  if (filter === "incomplete") where.push("not profile_completed");
+  if (filter === "admins") where.push("role = 'admin'");
+  const whereSql = where.length ? `where ${where.join(" and ")}` : "";
 
-  const { data, count } = await query;
-  const users = (data as Row[] | null) ?? [];
-  const total = count ?? 0;
+  const [users, countRow] = await Promise.all([
+    query<Row>(
+      `select p.*, (select count(*) from enrollments e where e.user_id = p.id) as enrollment_count
+         from profiles p ${whereSql}
+        order by p.created_at desc
+        limit ${PAGE_SIZE} offset ${(page - 1) * PAGE_SIZE}`,
+      params,
+    ),
+    queryOne<{ count: number }>(`select count(*) from profiles p ${whereSql}`, params),
+  ]);
+  const total = countRow?.count ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const qs = (params: Record<string, string | number>) => {
@@ -124,7 +129,7 @@ export default async function AdminUsersPage(props: PageProps<"/admin/users">) {
                 )}
               </Td>
               <Td className="text-zinc-600">{[u.city, u.state].filter(Boolean).join(", ") || "—"}</Td>
-              <Td className="tabular-nums">{u.enrollments?.[0]?.count ?? 0}</Td>
+              <Td className="tabular-nums">{u.enrollment_count}</Td>
               <Td className="whitespace-nowrap text-zinc-500">{formatDate(u.created_at)}</Td>
             </tr>
           ))}

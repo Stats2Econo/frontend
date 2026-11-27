@@ -4,7 +4,6 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Loader2, Paperclip } from "lucide-react";
 import { saveContent } from "../../actions";
-import { createClient } from "@/lib/supabase/client";
 import type { ContentType, CourseContent } from "@/lib/types";
 import SubmitButton from "@/app/components/ui/SubmitButton";
 import FormMessage from "@/app/components/ui/FormMessage";
@@ -47,14 +46,13 @@ export default function ContentForm({
     setUploading(true);
     setUploadError(null);
     try {
-      const safeName = file.name.replace(/[^\w.\-]+/g, "_");
-      const path = `${courseId}/${Date.now()}-${safeName}`;
-      const { error } = await createClient().storage.from("course-files").upload(path, file, {
-        upsert: false,
-        contentType: file.type || undefined,
-      });
-      if (error) throw error;
-      setFilePath(path);
+      const body = new FormData();
+      body.set("courseId", courseId);
+      body.set("file", file);
+      const res = await fetch("/api/admin/upload", { method: "POST", body });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || typeof data.path !== "string") throw new Error(data.error ?? "Upload failed.");
+      setFilePath(data.path);
       setFileName(file.name);
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : "Upload failed.");

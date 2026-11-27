@@ -1,23 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { query } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import type { Course } from "@/lib/types";
 import { EmptyRow, PageHeader, Table, Td, Th } from "../ui";
 
 export const metadata: Metadata = { title: "Courses" };
 
-type Row = Course & { enrollments: { count: number }[] };
+type Row = Course & { enrollment_count: number };
 
 export default async function AdminCoursesPage() {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("courses")
-    .select("*, enrollments(count)")
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: false });
-  const courses = (data as Row[] | null) ?? [];
+  const courses = await query<Row>(
+    `select c.*, (select count(*) from enrollments e where e.course_id = c.id) as enrollment_count
+       from courses c
+      order by c.sort_order asc, c.created_at desc`,
+  );
 
   return (
     <div>
@@ -62,7 +60,7 @@ export default async function AdminCoursesPage() {
               </Td>
               <Td className="tabular-nums">{formatPrice(c.price_inr)}</Td>
               <Td className="text-zinc-600">{c.enrollment_open ? "Open" : "Closed"}</Td>
-              <Td className="tabular-nums">{c.enrollments?.[0]?.count ?? 0}</Td>
+              <Td className="tabular-nums">{c.enrollment_count}</Td>
               <Td className="text-zinc-500 tabular-nums">{c.sort_order}</Td>
             </tr>
           ))}

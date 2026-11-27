@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarClock, Download, ExternalLink, FileText, Link2, Lock, PlayCircle, StickyNote } from "lucide-react";
 import { requireProfile } from "@/lib/auth";
 import { getCourseBySlug, isUserEnrolled } from "@/lib/courses";
-import { createClient } from "@/lib/supabase/server";
+import { query } from "@/lib/db";
 import { youtubeEmbedUrl } from "@/lib/format";
 import type { Announcement, CourseContent } from "@/lib/types";
 import AnnouncementList from "../../../../components/AnnouncementList";
@@ -38,32 +38,18 @@ export default async function CourseContentPage(props: PageProps<"/dashboard/cou
     );
   }
 
-  const supabase = await createClient();
-  const [{ data: contentData }, { data: announcementData }] = await Promise.all([
-    supabase
-      .from("course_content")
-      .select("*")
-      .eq("course_id", course.id)
-      .eq("is_published", true)
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: true }),
-    supabase
-      .from("announcements")
-      .select("*")
-      .eq("course_id", course.id)
-      .order("is_pinned", { ascending: false })
-      .order("created_at", { ascending: false }),
+  const [content, announcements] = await Promise.all([
+    query<CourseContent>(
+      `select * from course_content
+        where course_id = $1 and is_published
+        order by sort_order asc, created_at asc`,
+      [course.id],
+    ),
+    query<Announcement>(
+      "select * from announcements where course_id = $1 order by is_pinned desc, created_at desc",
+      [course.id],
+    ),
   ]);
-  const content = (contentData as CourseContent[] | null) ?? [];
-  const announcements = (announcementData as Announcement[] | null) ?? [];
-
-  // Private files get short-lived download links (1 hour).
-  const filePaths = content.filter((c) => c.content_type === "file" && c.file_path).map((c) => c.file_path!);
-  const signedUrls = new Map<string, string>();
-  if (filePaths.length) {
-    const { data } = await supabase.storage.from("course-files").createSignedUrls(filePaths, 3600);
-    data?.forEach((item) => item.path && item.signedUrl && signedUrls.set(item.path, item.signedUrl));
-  }
 
   const sections = new Map<string, CourseContent[]>();
   for (const item of content) {
@@ -111,7 +97,7 @@ export default async function CourseContentPage(props: PageProps<"/dashboard/cou
               <h3 className="text-sm font-semibold tracking-wide text-zinc-500 uppercase">{section}</h3>
               <ul className="mt-3 space-y-3">
                 {items.map((item) => (
-                  <ContentItem key={item.id} item={item} fileUrl={item.file_path ? signedUrls.get(item.file_path) : undefined} />
+                  <ContentItem key={item.id} item={item} fileUrl={item.file_path ? fileUrl(item.file_path) : undefined} />
                 ))}
               </ul>
             </section>
@@ -130,6 +116,9 @@ export default async function CourseContentPage(props: PageProps<"/dashboard/cou
 }
 
 const icons = { video: PlayCircle, file: FileText, link: Link2, note: StickyNote };
+
+/** Private files are served by /api/files, which checks enrollment on every download. */
+const fileUrl = (path: string) => `/api/files/${path.split("/").map(encodeURIComponent).join("/")}`;
 
 function ContentItem({ item, fileUrl }: { item: CourseContent; fileUrl?: string }) {
   const Icon = icons[item.content_type];

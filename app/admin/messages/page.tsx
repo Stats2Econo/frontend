@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Mail } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { query } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import type { ContactMessage } from "@/lib/types";
 import SubmitButton from "@/app/components/ui/SubmitButton";
@@ -10,13 +10,9 @@ import { PageHeader } from "../ui";
 export const metadata: Metadata = { title: "Messages" };
 
 export default async function AdminMessagesPage() {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("contact_messages")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(300);
-  const messages = (data as ContactMessage[] | null) ?? [];
+  const messages = await query<ContactMessage>(
+    "select * from contact_messages order by created_at desc limit 300",
+  );
 
   return (
     <div className="max-w-4xl">

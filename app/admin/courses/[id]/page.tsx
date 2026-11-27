@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink, FileText, Link2, PlayCircle, StickyNote } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { query, queryOne } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import type { Announcement, Course, CourseContent, Enrollment, Profile } from "@/lib/types";
 import SubmitButton from "@/app/components/ui/SubmitButton";
@@ -24,9 +24,7 @@ export default async function AdminCoursePage(props: PageProps<"/admin/courses/[
   const tab = typeof searchParams.tab === "string" ? searchParams.tab : "details";
   const editId = typeof searchParams.edit === "string" ? searchParams.edit : null;
 
-  const supabase = await createClient();
-  const { data: courseData } = await supabase.from("courses").select("*").eq("id", id).maybeSingle();
-  const course = courseData as Course | null;
+  const course = await queryOne<Course>("select * from courses where id::text = $1", [id]);
   if (!course) notFound();
 
   const base = `/admin/courses/${id}`;
@@ -98,14 +96,10 @@ export default async function AdminCoursePage(props: PageProps<"/admin/courses/[
 }
 
 async function ContentTab({ course, editId }: { course: Course; editId: string | null }) {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("course_content")
-    .select("*")
-    .eq("course_id", course.id)
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true });
-  const items = (data as CourseContent[] | null) ?? [];
+  const items = await query<CourseContent>(
+    "select * from course_content where course_id = $1 order by sort_order asc, created_at asc",
+    [course.id],
+  );
   const editing = editId ? items.find((i) => i.id === editId) : undefined;
   const nextOrder = items.length ? Math.max(...items.map((i) => i.sort_order)) + 10 : 10;
 
@@ -162,13 +156,15 @@ async function ContentTab({ course, editId }: { course: Course; editId: string |
 type EnrollmentRow = Enrollment & { profiles: Pick<Profile, "id" | "full_name" | "email" | "phone" | "institution"> | null };
 
 async function StudentsTab({ course }: { course: Course }) {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("enrollments")
-    .select("*, profiles(id, full_name, email, phone, institution)")
-    .eq("course_id", course.id)
-    .order("created_at", { ascending: false });
-  const rows = (data as EnrollmentRow[] | null) ?? [];
+  const rows = await query<EnrollmentRow>(
+    `select e.*,
+            json_build_object('id', p.id, 'full_name', p.full_name, 'email', p.email,
+                              'phone', p.phone, 'institution', p.institution) as profiles
+       from enrollments e join profiles p on p.id = e.user_id
+      where e.course_id = $1
+      order by e.created_at desc`,
+    [course.id],
+  );
   const active = rows.filter((r) => r.status === "active").length;
 
   return (
@@ -231,13 +227,10 @@ async function StudentsTab({ course }: { course: Course }) {
 }
 
 async function AnnouncementsTab({ course }: { course: Course }) {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("announcements")
-    .select("*")
-    .eq("course_id", course.id)
-    .order("created_at", { ascending: false });
-  const announcements = (data as Announcement[] | null) ?? [];
+  const announcements = await query<Announcement>(
+    "select * from announcements where course_id = $1 order by created_at desc",
+    [course.id],
+  );
 
   return (
     <div className="grid grid-cols-1 gap-8 xl:grid-cols-[1fr_400px]">

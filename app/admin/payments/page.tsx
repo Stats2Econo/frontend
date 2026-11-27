@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { query } from "@/lib/db";
 import { formatDateTime, formatPaise } from "@/lib/format";
 import type { Payment } from "@/lib/types";
 import PaymentStatus from "@/app/components/PaymentStatus";
@@ -19,11 +19,10 @@ export default async function AdminPaymentsPage(props: PageProps<"/admin/payment
   const searchParams = await props.searchParams;
   const status = typeof searchParams.status === "string" ? searchParams.status : "paid";
 
-  const supabase = await createClient();
-  let query = supabase.from("payments").select("*").order("created_at", { ascending: false }).limit(500);
-  if (status !== "all") query = query.eq("status", status);
-  const { data } = await query;
-  const payments = (data as Payment[] | null) ?? [];
+  const payments =
+    status === "all"
+      ? await query<Payment>("select * from payments order by created_at desc limit 500")
+      : await query<Payment>("select * from payments where status = $1 order by created_at desc limit 500", [status]);
   const total = payments.filter((p) => p.status === "paid").reduce((s, p) => s + p.amount, 0);
 
   return (

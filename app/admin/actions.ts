@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { pgErrorCode, query, queryOne } from "@/lib/db";
+import { removeFiles, removeFolder } from "@/lib/storage";
 import { slugify } from "@/lib/format";
 import type { ContentType, FormState } from "@/lib/types";
 
@@ -15,9 +16,27 @@ const int = (fd: FormData, key: string, fallback = 0) => {
   return Number.isFinite(n) ? n : fallback;
 };
 
-function dbError(error: { message: string; code?: string }): FormState {
-  if (error.code === "23505") return { error: "That value is already in use (duplicate)." };
-  return { error: error.message };
+function dbError(error: unknown): FormState {
+  if (pgErrorCode(error) === "23505") return { error: "That value is already in use (duplicate)." };
+  return { error: error instanceof Error ? error.message : "Database error." };
+}
+
+/** `insert … returning id` from an object of column values (keys are fixed in code, never user input). */
+function insertSql(table: string, row: Record<string, unknown>) {
+  const cols = Object.keys(row);
+  return {
+    text: `insert into ${table} (${cols.join(", ")}) values (${cols.map((_, i) => `$${i + 1}`).join(", ")}) returning id`,
+    values: Object.values(row),
+  };
+}
+
+/** `update … where id = $1` from an object of column values. */
+function updateSql(table: string, id: string, row: Record<string, unknown>) {
+  const cols = Object.keys(row);
+  return {
+    text: `update ${table} set ${cols.map((c, i) => `${c} = $${i + 2}`).join(", ")} where id = $1`,
+    values: [id, ...Object.values(row)],
+  };
 }
 
 function revalidateCourses(slug?: string) {
@@ -60,35 +79,37 @@ export async function saveCourse(_prev: FormState | undefined, fd: FormData): Pr
     sort_order: int(fd, "sort_order"),
   };
 
-  const supabase = await createClient();
-
   if (id) {
-    const { error } = await supabase.from("courses").update(course).eq("id", id);
-    if (error) return dbError(error);
+    try {
+      const { text, values } = updateSql("courses", id, course);
+      await query(text, values);
+    } catch (err) {
+      return dbError(err);
+    }
     revalidateCourses(slug);
     revalidatePath(`/admin/courses/${id}`);
     return { ok: true, message: "Course saved." };
   }
 
-  const { data, error } = await supabase.from("courses").insert(course).select("id").single();
-  if (error) return dbError(error);
+  let newId: string;
+  try {
+    const { text, values } = insertSql("courses", course);
+    newId = (await queryOne<{ id: string }>(text, values))!.id;
+  } catch (err) {
+    return dbError(err);
+  }
   revalidateCourses(slug);
-  redirect(`/admin/courses/${data.id}?created=1`);
+  redirect(`/admin/courses/${newId}?created=1`);
 }
 
 export async function deleteCourse(fd: FormData) {
   await requireAdmin();
   const id = str(fd, "id");
-  const supabase = await createClient();
+  if (!id) throw new Error("Missing course id.");
 
-  // Remove uploaded files for this course first.
-  const { data: files } = await supabase.storage.from("course-files").list(id, { limit: 1000 });
-  if (files?.length) {
-    await supabase.storage.from("course-files").remove(files.map((f) => `${id}/${f.name}`));
-  }
-
-  const { error } = await supabase.from("courses").delete().eq("id", id);
-  if (error) throw new Error(error.message);
+  await query("delete from courses where id = $1", [id]);
+  // Remove the course's uploaded files.
+  await removeFolder(id);
   revalidateCourses();
   redirect("/admin/courses");
 }
@@ -121,12 +142,14 @@ export async function saveContent(_prev: FormState | undefined, fd: FormData): P
   }
   if (contentType === "file" && !item.file_path) return { error: "Please upload a file." };
   if (contentType === "note" && !item.body) return { error: "Please write the note." };
+  if (item.file_path && !item.file_path.startsWith(`${courseId}/`)) return { error: "Invalid file." };
 
-  const supabase = await createClient();
-  const { error } = id
-    ? await supabase.from("course_content").update(item).eq("id", id)
-    : await supabase.from("course_content").insert(item);
-  if (error) return dbError(error);
+  try {
+    const { text, values } = id ? updateSql("course_content", id, item) : insertSql("course_content", item);
+    await query(text, values);
+  } catch (err) {
+    return dbError(err);
+  }
 
   revalidatePath(`/admin/courses/${courseId}`);
   revalidatePath("/dashboard", "layout");
@@ -138,12 +161,13 @@ export async function deleteContent(fd: FormData) {
   await requireAdmin();
   const id = str(fd, "id");
   const courseId = str(fd, "course_id");
-  const supabase = await createClient();
 
-  const { data } = await supabase.from("course_content").select("file_path").eq("id", id).maybeSingle();
-  if (data?.file_path) await supabase.storage.from("course-files").remove([data.file_path]);
+  const row = await queryOne<{ file_path: string | null }>(
+    "delete from course_content where id = $1 returning file_path",
+    [id],
+  );
+  if (row?.file_path) await removeFiles([row.file_path]);
 
-  await supabase.from("course_content").delete().eq("id", id);
   revalidatePath(`/admin/courses/${courseId}`);
   revalidatePath("/dashboard", "layout");
 }
@@ -165,11 +189,14 @@ export async function saveAnnouncement(_prev: FormState | undefined, fd: FormDat
   };
   if (!announcement.title) return { error: "Title is required." };
 
-  const supabase = await createClient();
-  const { error } = id
-    ? await supabase.from("announcements").update(announcement).eq("id", id)
-    : await supabase.from("announcements").insert({ ...announcement, created_by: admin.id });
-  if (error) return dbError(error);
+  try {
+    const { text, values } = id
+      ? updateSql("announcements", id, announcement)
+      : insertSql("announcements", { ...announcement, created_by: admin.id });
+    await query(text, values);
+  } catch (err) {
+    return dbError(err);
+  }
 
   revalidatePath("/", "layout");
   revalidatePath("/admin", "layout");
@@ -179,8 +206,7 @@ export async function saveAnnouncement(_prev: FormState | undefined, fd: FormDat
 
 export async function deleteAnnouncement(fd: FormData) {
   await requireAdmin();
-  const supabase = await createClient();
-  await supabase.from("announcements").delete().eq("id", str(fd, "id"));
+  await query("delete from announcements where id = $1", [str(fd, "id")]);
   revalidatePath("/", "layout");
   revalidatePath("/admin", "layout");
 }
@@ -190,7 +216,6 @@ export async function deleteAnnouncement(fd: FormData) {
 // ---------------------------------------------------------------------------
 export async function enrollStudent(_prev: FormState | undefined, fd: FormData): Promise<FormState> {
   await requireAdmin();
-  const supabase = await createClient();
 
   let userId = str(fd, "user_id");
   const email = str(fd, "email").toLowerCase();
@@ -199,18 +224,21 @@ export async function enrollStudent(_prev: FormState | undefined, fd: FormData):
 
   if (!userId) {
     if (!email) return { error: "Enter the student's email." };
-    const { data } = await supabase.from("profiles").select("id").ilike("email", email).maybeSingle();
+    const data = await queryOne<{ id: string }>("select id from profiles where lower(email) = $1 limit 1", [email]);
     if (!data) return { error: "No registered user with that email. Ask them to sign in with Google first." };
     userId = data.id;
   }
 
-  const { error } = await supabase
-    .from("enrollments")
-    .upsert(
-      { user_id: userId, course_id: courseId, status: "active", source: "manual" },
-      { onConflict: "user_id,course_id" },
+  try {
+    await query(
+      `insert into enrollments (user_id, course_id, status, source)
+       values ($1, $2, 'active', 'manual')
+       on conflict (user_id, course_id) do update set status = 'active', source = 'manual'`,
+      [userId, courseId],
     );
-  if (error) return dbError(error);
+  } catch (err) {
+    return dbError(err);
+  }
 
   revalidatePath("/admin", "layout");
   revalidatePath("/dashboard", "layout");
@@ -220,8 +248,7 @@ export async function enrollStudent(_prev: FormState | undefined, fd: FormData):
 export async function setEnrollmentStatus(fd: FormData) {
   await requireAdmin();
   const status = str(fd, "status") === "active" ? "active" : "revoked";
-  const supabase = await createClient();
-  await supabase.from("enrollments").update({ status }).eq("id", str(fd, "id"));
+  await query("update enrollments set status = $2 where id = $1", [str(fd, "id"), status]);
   revalidatePath("/admin", "layout");
   revalidatePath("/dashboard", "layout");
 }
@@ -231,8 +258,7 @@ export async function setUserRole(fd: FormData) {
   const userId = str(fd, "user_id");
   if (userId === admin.id) return; // never demote yourself
   const role = str(fd, "role") === "admin" ? "admin" : "student";
-  const supabase = await createClient();
-  await supabase.from("profiles").update({ role }).eq("id", userId);
+  await query("update profiles set role = $2 where id = $1", [userId, role]);
   revalidatePath(`/admin/users/${userId}`);
   revalidatePath("/admin/users");
 }
@@ -242,14 +268,12 @@ export async function setUserRole(fd: FormData) {
 // ---------------------------------------------------------------------------
 export async function setMessageRead(fd: FormData) {
   await requireAdmin();
-  const supabase = await createClient();
-  await supabase.from("contact_messages").update({ is_read: str(fd, "is_read") === "true" }).eq("id", str(fd, "id"));
+  await query("update contact_messages set is_read = $2 where id = $1", [str(fd, "id"), str(fd, "is_read") === "true"]);
   revalidatePath("/admin", "layout");
 }
 
 export async function deleteMessage(fd: FormData) {
   await requireAdmin();
-  const supabase = await createClient();
-  await supabase.from("contact_messages").delete().eq("id", str(fd, "id"));
+  await query("delete from contact_messages where id = $1", [str(fd, "id")]);
   revalidatePath("/admin", "layout");
 }

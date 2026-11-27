@@ -1,37 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 
 export default function GoogleSignInButton({ next }: { next: string }) {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function signIn() {
-    setLoading(true);
-    setError(null);
-    try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
-          queryParams: { prompt: "select_account" },
-        },
-      });
-      if (error) throw error;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not start Google sign-in.");
-      setLoading(false);
-    }
-  }
 
   return (
     <>
-      <button
-        onClick={signIn}
-        disabled={loading}
-        className="flex w-full items-center justify-center gap-3 rounded-md border border-zinc-300 bg-white px-4 py-2.5 text-sm font-medium text-zinc-800 shadow-xs transition hover:border-zinc-400 hover:bg-zinc-50 disabled:opacity-60"
+      {/* Plain <a>: /auth/google is a Route Handler that redirects to Google, so it needs a full navigation. */}
+      <a
+        href={`/auth/google?next=${encodeURIComponent(next)}`}
+        onClick={() => setLoading(true)}
+        aria-disabled={loading}
+        className={`flex w-full items-center justify-center gap-3 rounded-md border border-zinc-300 bg-white px-4 py-2.5 text-sm font-medium text-zinc-800 shadow-xs transition hover:border-zinc-400 hover:bg-zinc-50 ${loading ? "pointer-events-none opacity-60" : ""}`}
       >
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
           <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
@@ -40,8 +21,7 @@ export default function GoogleSignInButton({ next }: { next: string }) {
           <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
         </svg>
         {loading ? "Redirecting to Google…" : "Continue with Google"}
-      </button>
-      {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
+      </a>
     </>
   );
 }
