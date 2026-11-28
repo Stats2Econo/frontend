@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { appUrl } from "@/lib/url";
 
 const SESSION_COOKIE = "s2e_session";
 const PROTECTED_PREFIXES = ["/dashboard", "/admin", "/onboarding"];
@@ -14,10 +15,7 @@ export function proxy(request: NextRequest) {
   );
 
   if (isProtected && !request.cookies.has(SESSION_COOKIE)) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    url.search = `?next=${encodeURIComponent(pathname + search)}`;
-    return NextResponse.redirect(url);
+    return NextResponse.redirect(appUrl(`/login?next=${encodeURIComponent(pathname + search)}`, request));
   }
 
   return NextResponse.next();

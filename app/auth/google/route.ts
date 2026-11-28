@@ -2,10 +2,12 @@ import crypto from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { safeNext } from "@/lib/auth";
 import { googleAuthUrl, OAUTH_COOKIE } from "@/lib/google";
+import { appOrigin } from "@/lib/url";
 
 /** Starts Google sign-in: stores state + PKCE verifier in a short-lived cookie, then redirects. */
 export async function GET(request: NextRequest) {
-  const { origin, searchParams } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
+  const origin = appOrigin(request);
   const next = safeNext(searchParams.get("next"));
 
   const state = crypto.randomBytes(16).toString("base64url");

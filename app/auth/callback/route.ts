@@ -3,6 +3,7 @@ import { safeNext } from "@/lib/auth";
 import { queryOne } from "@/lib/db";
 import { exchangeCode, OAUTH_COOKIE, type GoogleUser } from "@/lib/google";
 import { createSession } from "@/lib/session";
+import { appOrigin } from "@/lib/url";
 
 /** Finds the profile for this Google account, linking or creating one as needed. */
 async function upsertProfile(g: GoogleUser) {
@@ -38,7 +39,8 @@ async function upsertProfile(g: GoogleUser) {
 
 /** Google redirects here after sign-in. */
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
+  const origin = appOrigin(request);
   const fail = () => {
     const res = NextResponse.redirect(new URL("/login?error=auth", origin));
     res.cookies.delete({ name: OAUTH_COOKIE, path: "/auth" });
