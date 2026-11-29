@@ -1,33 +1,43 @@
 import Link from "next/link";
 import { BookOpen, IndianRupee, Mail, UserCheck, Users } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { query, queryOne } from "@/lib/db";
 import { formatDate, formatDateTime, formatPaise } from "@/lib/format";
 import type { Payment, Profile } from "@/lib/types";
 import PaymentStatus from "../components/PaymentStatus";
 import { EmptyRow, PageHeader, Table, Td, Th } from "./ui";
 
 export default async function AdminOverviewPage() {
-  const supabase = await createClient();
-
-  const count = { count: "exact" as const, head: true };
-  const [users, completed, enrollments, courses, unread, paid, recentPayments, recentUsers] = await Promise.all([
-    supabase.from("profiles").select("*", count),
-    supabase.from("profiles").select("*", count).eq("profile_completed", true),
-    supabase.from("enrollments").select("*", count).eq("status", "active"),
-    supabase.from("courses").select("*", count).eq("is_published", true),
-    supabase.from("contact_messages").select("*", count).eq("is_read", false),
-    supabase.from("payments").select("amount").eq("status", "paid"),
-    supabase.from("payments").select("*").order("created_at", { ascending: false }).limit(6),
-    supabase.from("profiles").select("*").order("created_at", { ascending: false }).limit(6),
+  const [counts, recentPaymentRows, recentUserRows] = await Promise.all([
+    queryOne<{
+      users: number;
+      completed: number;
+      enrollments: number;
+      courses: number;
+      unread: number;
+      paid_count: number;
+      revenue: number;
+    }>(`
+      select
+        (select count(*) from profiles)                                  as users,
+        (select count(*) from profiles where profile_completed)          as completed,
+        (select count(*) from enrollments where status = 'active')       as enrollments,
+        (select count(*) from courses where is_published)                as courses,
+        (select count(*) from contact_messages where not is_read)        as unread,
+        (select count(*) from payments where status = 'paid')            as paid_count,
+        (select coalesce(sum(amount), 0)::int8 from payments where status = 'paid') as revenue`),
+    query<Payment>("select * from payments order by created_at desc limit 6"),
+    query<Profile>("select * from profiles order by created_at desc limit 6"),
   ]);
-
-  const revenue = ((paid.data as { amount: number }[] | null) ?? []).reduce((sum, p) => sum + p.amount, 0);
+  const c = counts!;
+  const unread = { count: c.unread };
+  const recentPayments = { data: recentPaymentRows };
+  const recentUsers = { data: recentUserRows };
 
   const stats = [
-    { label: "Registered users", value: users.count ?? 0, sub: `${completed.count ?? 0} completed profiles`, icon: Users, href: "/admin/users" },
-    { label: "Active enrollments", value: enrollments.count ?? 0, sub: "across all courses", icon: UserCheck, href: "/admin/users" },
-    { label: "Revenue", value: formatPaise(revenue), sub: `${paid.data?.length ?? 0} successful payments`, icon: IndianRupee, href: "/admin/payments" },
-    { label: "Published courses", value: courses.count ?? 0, sub: `${unread.count ?? 0} unread messages`, icon: BookOpen, href: "/admin/courses" },
+    { label: "Registered users", value: c.users, sub: `${c.completed} completed profiles`, icon: Users, href: "/admin/users" },
+    { label: "Active enrollments", value: c.enrollments, sub: "across all courses", icon: UserCheck, href: "/admin/users" },
+    { label: "Revenue", value: formatPaise(c.revenue), sub: `${c.paid_count} successful payments`, icon: IndianRupee, href: "/admin/payments" },
+    { label: "Published courses", value: c.courses, sub: `${c.unread} unread messages`, icon: BookOpen, href: "/admin/courses" },
   ];
 
   return (

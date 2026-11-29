@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Globe, Pin } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { query } from "@/lib/db";
+import { ANNOUNCEMENT_WITH_COURSE } from "@/lib/courses";
 import { formatDate } from "@/lib/format";
 import type { Announcement } from "@/lib/types";
 import SubmitButton from "@/app/components/ui/SubmitButton";
@@ -15,17 +16,14 @@ export default async function AdminAnnouncementsPage(props: PageProps<"/admin/an
   const searchParams = await props.searchParams;
   const editId = typeof searchParams.edit === "string" ? searchParams.edit : null;
 
-  const supabase = await createClient();
-  const [{ data: announcementData }, { data: courseData }] = await Promise.all([
-    supabase
-      .from("announcements")
-      .select("*, courses(title, slug)")
-      .order("is_pinned", { ascending: false })
-      .order("created_at", { ascending: false }),
-    supabase.from("courses").select("id, title").order("sort_order"),
+  const [announcements, courses] = await Promise.all([
+    query<Announcement>(
+      `select ${ANNOUNCEMENT_WITH_COURSE}
+         from announcements a left join courses c on c.id = a.course_id
+        order by a.is_pinned desc, a.created_at desc`,
+    ),
+    query<{ id: string; title: string }>("select id, title from courses order by sort_order"),
   ]);
-  const announcements = (announcementData as Announcement[] | null) ?? [];
-  const courses = (courseData as { id: string; title: string }[] | null) ?? [];
   const editing = editId ? announcements.find((a) => a.id === editId) : undefined;
 
   return (

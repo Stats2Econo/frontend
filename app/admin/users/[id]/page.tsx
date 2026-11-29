@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Mail, MessageCircle, Phone } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { query, queryOne } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { formatDate, formatDateTime, formatPaise } from "@/lib/format";
 import type { Course, Enrollment, Payment, Profile } from "@/lib/types";
@@ -20,20 +20,22 @@ type EnrollmentRow = Enrollment & { courses: Pick<Course, "id" | "title" | "slug
 export default async function AdminUserPage(props: PageProps<"/admin/users/[id]">) {
   const { id } = await props.params;
   const me = await requireAdmin();
-  const supabase = await createClient();
-
-  const [{ data: profileData }, { data: enrollmentData }, { data: paymentData }, { data: courseData }] = await Promise.all([
-    supabase.from("profiles").select("*").eq("id", id).maybeSingle(),
-    supabase.from("enrollments").select("*, courses(id, title, slug)").eq("user_id", id).order("created_at", { ascending: false }),
-    supabase.from("payments").select("*").eq("user_id", id).order("created_at", { ascending: false }),
-    supabase.from("courses").select("id, title").order("sort_order"),
-  ]);
-
-  const user = profileData as Profile | null;
+  const user = await queryOne<Profile>("select * from profiles where id::text = $1", [id]);
   if (!user) notFound();
-  const enrollments = (enrollmentData as EnrollmentRow[] | null) ?? [];
-  const payments = (paymentData as Payment[] | null) ?? [];
-  const courses = (courseData as { id: string; title: string }[] | null) ?? [];
+
+  const [enrollments, payments, courses] = await Promise.all([
+    query<EnrollmentRow>(
+      `select e.*,
+              case when c.id is null then null
+                   else json_build_object('id', c.id, 'title', c.title, 'slug', c.slug) end as courses
+         from enrollments e left join courses c on c.id = e.course_id
+        where e.user_id = $1
+        order by e.created_at desc`,
+      [user.id],
+    ),
+    query<Payment>("select * from payments where user_id = $1 order by created_at desc", [user.id]),
+    query<{ id: string; title: string }>("select id, title from courses order by sort_order"),
+  ]);
 
   const details: [string, string | null][] = [
     ["Phone", user.phone],

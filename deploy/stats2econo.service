@@ -1,0 +1,29 @@
+# systemd unit for Stats2Econo.
+# Install: sudo cp deploy/stats2econo.service /etc/systemd/system/
+#          sudo systemctl daemon-reload && sudo systemctl enable --now stats2econo
+[Unit]
+Description=Stats2Econo (Next.js)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=stats2econo
+Group=stats2econo
+WorkingDirectory=/var/www/stats2econo
+Environment=NODE_ENV=production
+Environment=PORT=3000
+# Secrets and config are read from /var/www/stats2econo/.env.local by Next.js.
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1
+Restart=always
+RestartSec=5
+
+# Hardening: the app may only write to the uploads folder.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/stats2econo/storage /var/www/stats2econo/.next
+
+[Install]
+WantedBy=multi-user.target

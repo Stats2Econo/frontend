@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { query } from "@/lib/db";
 import type { Profile } from "@/lib/types";
 
 const COLUMNS: (keyof Profile)[] = [
@@ -22,19 +22,7 @@ export async function GET() {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const supabase = await createClient();
-  const rows: Profile[] = [];
-  const pageSize = 1000;
-  for (let from = 0; ; from += pageSize) {
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("*")
-      .order("created_at", { ascending: true })
-      .range(from, from + pageSize - 1);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    rows.push(...((data as Profile[]) ?? []));
-    if (!data || data.length < pageSize) break;
-  }
+  const rows = await query<Profile>("select * from profiles order by created_at asc");
 
   const csv = [
     COLUMNS.join(","),

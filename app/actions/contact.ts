@@ -1,7 +1,6 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { dbReady, query } from "@/lib/db";
 import type { FormState } from "@/lib/types";
 
 export async function sendContactMessage(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
@@ -21,11 +20,17 @@ export async function sendContactMessage(_prev: FormState | undefined, formData:
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(message.email)) {
     return { error: "Please enter a valid email address." };
   }
-  if (!isSupabaseConfigured) return { error: "The contact form is not available right now." };
+  if (!(await dbReady())) return { error: "The contact form is not available right now." };
 
-  const supabase = await createClient();
-  const { error } = await supabase.from("contact_messages").insert(message);
-  if (error) return { error: "Could not send your message. Please email us instead." };
+  try {
+    await query(
+      "insert into contact_messages (first_name, last_name, email, subject, message) values ($1, $2, $3, $4, $5)",
+      [message.first_name, message.last_name, message.email, message.subject, message.message],
+    );
+  } catch (err) {
+    console.error("contact message failed", err);
+    return { error: "Could not send your message. Please email us instead." };
+  }
 
   return { ok: true };
 }

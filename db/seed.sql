@@ -1,5 +1,5 @@
 -- Optional: starter courses taken from the current website.
--- Run in Supabase -> SQL Editor after 0001_init.sql. Enrollment starts closed: set the price and turn on "Enrollment open" for each course in the admin panel.
+-- Run with `npm run db:seed` after `npm run db:migrate`. Enrollment starts closed: set the price and turn on "Enrollment open" for each course in the admin panel.
 
 insert into public.courses
   (slug, title, short_description, software, schedule, price_inr, syllabus, is_published, is_featured, enrollment_open, sort_order)

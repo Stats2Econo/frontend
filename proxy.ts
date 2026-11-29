@@ -1,13 +1,29 @@
-import type { NextRequest } from "next/server";
-import { updateSession } from "@/lib/supabase/proxy";
+import { NextResponse, type NextRequest } from "next/server";
+import { appUrl } from "@/lib/url";
 
-export async function proxy(request: NextRequest) {
-  return updateSession(request);
+const SESSION_COOKIE = "s2e_session";
+const PROTECTED_PREFIXES = ["/dashboard", "/admin", "/onboarding"];
+
+/**
+ * Optimistic guard: sends visitors without a session cookie to the login page.
+ * The real session check happens in lib/auth.ts on every protected page.
+ */
+export function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const isProtected = PROTECTED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+
+  if (isProtected && !request.cookies.has(SESSION_COOKIE)) {
+    return NextResponse.redirect(appUrl(`/login?next=${encodeURIComponent(pathname + search)}`, request));
+  }
+
+  return NextResponse.next();
 }
 
 export const config = {
   matcher: [
-    // Skip static assets, images and the Razorpay webhook.
-    "/((?!_next/static|_next/image|api/webhooks|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    // Skip API routes (they check auth themselves), static assets and images.
+    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

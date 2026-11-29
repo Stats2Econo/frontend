@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Stats2Econo
 
-## Getting Started
+Website, student dashboard and admin panel for Stats2Econo courses.
 
-First, run the development server:
+- **Next.js 16** (App Router), runs as a Node.js server
+- **PostgreSQL** via `pg` (`lib/db.ts`), schema in `db/migrations/`
+- **Google sign-in** (OAuth 2.0 + PKCE) with database-backed sessions (`lib/google.ts`, `lib/session.ts`)
+- **Razorpay** payments and webhooks (`lib/razorpay.ts`, `lib/payments.ts`)
+- **Course files** stored on local disk (`lib/storage.ts`), downloads checked against enrollment
+
+## Local development
+
+Requirements: Node.js 20.9+ and PostgreSQL 13+.
 
 ```bash
+npm install
+cp .env.example .env.local      # then fill in the values
+createdb stats2econo            # or create it however you like
+npm run db:migrate              # create tables
+npm run db:seed                 # optional: starter courses
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+For Google sign-in locally, add `http://localhost:3000/auth/callback` as an authorized redirect URI
+on your OAuth client in Google Cloud Console.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+To make yourself an admin, sign in once, then:
 
-## Learn More
+```sql
+update profiles set role = 'admin' where email = 'you@example.com';
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` / `npm start` | Production build / server |
+| `npm run lint` | ESLint |
+| `npm run db:migrate` | Apply new files in `db/migrations/` (tracked in `schema_migrations`) |
+| `npm run db:seed` | Insert the starter courses from `db/seed.sql` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Schema changes: add a new numbered file such as `db/migrations/0002_something.sql`, never edit one that has already run.
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See **[DEPLOY.md](DEPLOY.md)** for hosting on an Ubuntu VM (systemd, nginx, HTTPS, backups).

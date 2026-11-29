@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getUser } from "@/lib/auth";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { queryOne } from "@/lib/db";
 import { verifyPaymentSignature } from "@/lib/razorpay";
 import { fulfillOrder } from "@/lib/payments";
 
@@ -23,12 +23,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Payment signature mismatch." }, { status: 400 });
   }
 
-  const admin = createAdminClient();
-  const { data: payment } = await admin
-    .from("payments")
-    .select("user_id")
-    .eq("razorpay_order_id", orderId)
-    .maybeSingle();
+  const payment = await queryOne<{ user_id: string | null }>(
+    "select user_id from payments where razorpay_order_id = $1",
+    [orderId],
+  );
 
   if (!payment || payment.user_id !== user.id) {
     return NextResponse.json({ error: "Order not found." }, { status: 404 });

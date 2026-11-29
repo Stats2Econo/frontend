@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyWebhookSignature } from "@/lib/razorpay";
 import { fulfillOrder } from "@/lib/payments";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { query } from "@/lib/db";
 
 /**
  * Razorpay → Settings → Webhooks. Subscribe to: payment.captured, order.paid, payment.failed.
@@ -22,11 +22,11 @@ export async function POST(request: NextRequest) {
     if ((event.event === "payment.captured" || event.event === "order.paid") && payment?.order_id) {
       await fulfillOrder(payment.order_id, payment.id);
     } else if (event.event === "payment.failed" && payment?.order_id) {
-      await createAdminClient()
-        .from("payments")
-        .update({ status: "failed", razorpay_payment_id: payment.id })
-        .eq("razorpay_order_id", payment.order_id)
-        .eq("status", "created");
+      await query(
+        `update payments set status = 'failed', razorpay_payment_id = $2
+          where razorpay_order_id = $1 and status = 'created'`,
+        [payment.order_id, payment.id],
+      );
     }
   } catch (err) {
     console.error("razorpay webhook failed", err);
