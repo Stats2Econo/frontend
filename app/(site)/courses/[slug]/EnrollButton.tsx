@@ -42,6 +42,7 @@ export default function EnrollButton({
   profileCompleted,
   enrolled,
   enrollmentOpen,
+  buttonClassName = "btn-primary w-full py-2.5",
 }: {
   courseId: string;
   slug: string;
@@ -51,6 +52,7 @@ export default function EnrollButton({
   profileCompleted: boolean;
   enrolled: boolean;
   enrollmentOpen: boolean;
+  buttonClassName?: string;
 }) {
   const router = useRouter();
   const [status, setStatus] = useState<"idle" | "working" | "verifying">("idle");
@@ -60,7 +62,7 @@ export default function EnrollButton({
 
   if (enrolled) {
     return (
-      <Link href={contentPath} className="btn-primary w-full py-2.5">
+      <Link href={contentPath} className={buttonClassName}>
         Go to course content <ArrowRight className="h-4 w-4" />
       </Link>
     );
@@ -115,7 +117,7 @@ export default function EnrollButton({
         image: `${window.location.origin}/tab_img.png`,
         prefill: data.prefill,
         notes: { course: title },
-        theme: { color: "#2b5672" },
+        theme: { color: "#2e7d4f" },
         modal: { ondismiss: () => setStatus("idle") },
         handler: async (response: RazorpaySuccess) => {
           setStatus("verifying");
@@ -157,7 +159,7 @@ export default function EnrollButton({
 
   return (
     <div>
-      <button onClick={enroll} disabled={status !== "idle"} className="btn-primary w-full py-2.5">
+      <button onClick={enroll} disabled={status !== "idle"} className={buttonClassName}>
         {status === "idle" ? (
           <>
             {label} <ArrowRight className="h-4 w-4" />

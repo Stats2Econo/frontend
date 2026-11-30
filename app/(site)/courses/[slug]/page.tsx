@@ -2,28 +2,39 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import {
-  ArrowLeft,
-  Award,
-  BookOpen,
-  CalendarDays,
-  CheckCircle2,
-  Clock,
-  FileText,
-  GraduationCap,
-  MonitorPlay,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { ArrowLeft, ArrowDown, ShieldCheck } from "lucide-react";
 import { getCourseBySlug, isUserEnrolled } from "@/lib/courses";
 import { getProfile } from "@/lib/auth";
 import { formatDate, formatPrice, getCourseImage } from "@/lib/format";
+import { COURSE_PLACEHOLDERS as P } from "@/lib/course-placeholders";
 import EnrollButton from "./EnrollButton";
+
+/* Palette: green hero with arch, navy payment slip, green call-to-action, light blue-grey page. */
+const HERO = "#1f3b29";
+const NAVY = "#0f1d3d";
+const GREEN = "#2e7d4f";
+const PAGE = "#e9eef5";
+const MUTED = "#4a5b75";
+
+const CTA_CLASS =
+  "inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2e7d4f] px-6 py-4 text-base font-semibold text-white transition hover:bg-[#256a41] disabled:cursor-not-allowed disabled:opacity-60";
 
 export async function generateMetadata(props: PageProps<"/courses/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
   const course = await getCourseBySlug(slug);
   return course ? { title: course.title, description: course.short_description } : {};
+}
+
+function SectionHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="text-lg font-bold" style={{ color: GREEN }}>
+      {children}
+    </h2>
+  );
+}
+
+function Divider() {
+  return <hr className="border-t" style={{ borderColor: "#c9d3e0" }} />;
 }
 
 export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
@@ -35,116 +46,58 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
   const enrolled = profile ? await isUserEnrolled(profile.id, course.id) : false;
   const imageSrc = getCourseImage(course);
 
-  const facts = [
-    { icon: MonitorPlay, label: "Delivery Mode", value: course.mode },
-    { icon: FileText, label: "Statistical Software", value: course.software },
-    { icon: Clock, label: "Live Schedule", value: course.schedule },
-    { icon: Clock, label: "Total Duration", value: course.duration },
-    {
-      icon: CalendarDays,
-      label: "Batch Dates",
-      value: course.start_date
-        ? `${formatDate(course.start_date)}${course.end_date ? ` – ${formatDate(course.end_date)}` : ""}`
-        : "",
-    },
+  const batchDates = course.start_date
+    ? `${formatDate(course.start_date)}${course.end_date ? ` – ${formatDate(course.end_date)}` : ""}`
+    : "";
+
+  // Facts shown on the slip. Empty values are dropped so nothing blank appears.
+  const slipFacts = [
+    { label: "Format", value: course.mode },
+    { label: "Software", value: course.software },
+    { label: "Duration", value: course.duration },
+    { label: "Schedule", value: course.schedule, wide: true },
+    { label: "Batch dates", value: batchDates, wide: true },
   ].filter((f) => f.value);
 
   return (
-    <div className="flex-1 bg-[#f4f7f4]">
-      {/* ═══════════════════════════════════════════════════════════════════
-          DARK FOREST HERO WITH COURSE ARTWORK SHOWCASE
-         ═══════════════════════════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#13261b] via-[#1f3b29] to-[#2d4a35] pb-24 pt-10 text-white md:pb-28 md:pt-14">
-        {/* Atmospheric glow */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-24 right-1/4 h-96 w-96 rounded-full bg-[#62a86a]/15 blur-[120px]"
-        />
-
+    <div className="flex-1" style={{ backgroundColor: PAGE }}>
+      {/* ───────────────────────── Green hero with arch ───────────────────────── */}
+      <section className="relative overflow-hidden pb-24 pt-10 text-white md:pb-28 md:pt-12" style={{ backgroundColor: HERO }}>
         <div className="relative mx-auto max-w-6xl px-6">
           <Link
             href="/courses"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/90 backdrop-blur-xs transition hover:bg-white/20"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-1.5 text-xs font-medium text-white/90 transition hover:bg-white/10"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to all courses
+            <ArrowLeft className="h-3.5 w-3.5" /> All courses
           </Link>
 
-          <div className="mt-8 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            {/* Left Column: Course Title, Badges & Meta Pills */}
+          <div className="mt-8 grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="flex flex-wrap items-center gap-2.5">
-                {course.software && (
-                  <span className="rounded-md bg-white px-3 py-1 text-xs font-bold tracking-wide text-[#13261b] shadow-xs">
-                    {course.software}
-                  </span>
-                )}
-                {course.is_featured && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c0392b] px-3 py-1 text-xs font-semibold text-white shadow-xs">
-                    <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
-                    Current Course
-                  </span>
-                )}
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#a8d5b5]/30 bg-white/10 px-3 py-1 text-xs font-medium text-[#a8d5b5]">
-                  <Sparkles className="h-3 w-3" /> Live Instructor-Led
+              {course.software && (
+                <span className="rounded-md bg-white px-3 py-1 text-xs font-bold tracking-wide" style={{ color: HERO }}>
+                  {course.software}
                 </span>
-              </div>
-
-              <h1 className="mt-5 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-[2.65rem] lg:leading-[1.15]">
-                {course.title}
-              </h1>
-
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
-                {course.short_description}
-              </p>
-
-              {/* Quick Highlight Strip */}
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                {facts.slice(0, 3).map(({ icon: Icon, label, value }) => (
-                  <div
-                    key={label}
-                    className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.07] px-3.5 py-2 text-xs backdrop-blur-xs"
-                  >
-                    <Icon className="h-4 w-4 text-[#a8d5b5]" />
-                    <div>
-                      <span className="text-white/60">{label}: </span>
-                      <span className="font-semibold text-white">{value}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              )}
+              <h1 className="mt-5 text-4xl font-bold leading-tight tracking-tight sm:text-5xl">{course.title}</h1>
+              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/80">{course.short_description}</p>
             </div>
 
-            {/* Right Column: Framed Course Illustration Banner */}
             <div className="lg:col-span-5">
-              <div className="overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-2.5 shadow-2xl backdrop-blur-md">
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#0f1f15]">
-                  <Image
-                    src={imageSrc}
-                    alt={course.title}
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 460px"
-                    className="object-cover"
-                  />
-                  <div
-                    aria-hidden
-                    className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"
-                  />
-                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] font-medium text-white/90">
-                    <span className="rounded bg-black/50 px-2.5 py-1 backdrop-blur-xs">
-                      Dr. Mohamad Aslam · Stats2Econo
-                    </span>
-                    <span className="rounded bg-[#2d4a35]/90 px-2.5 py-1 font-semibold text-[#a8d5b5]">
-                      Certificate Included
-                    </span>
-                  </div>
-                </div>
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl" style={{ backgroundColor: "#0f1f15" }}>
+                <Image
+                  src={imageSrc}
+                  alt={course.title}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 460px"
+                  className="object-cover"
+                />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom Convex Arch into the Sage Content Area */}
+        {/* Arch: its curve meets the page background, and the payment slip starts directly beneath it. */}
         <div aria-hidden className="absolute right-0 bottom-0 left-0" style={{ lineHeight: 0 }}>
           <svg
             viewBox="0 0 1440 70"
@@ -152,184 +105,218 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
             preserveAspectRatio="none"
             style={{ display: "block", width: "100%", height: "70px" }}
           >
-            <path d="M0,70 L0,12 C360,66 1080,66 1440,12 L1440,70 Z" fill="#f4f7f4" />
+            <path d="M0,70 L0,12 C360,66 1080,66 1440,12 L1440,70 Z" fill={PAGE} />
           </svg>
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════════════
-          MAIN 2-COLUMN BODY: SYLLABUS & OVERVIEW + STICKY ENROLLMENT CARD
-         ═══════════════════════════════════════════════════════════════════ */}
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 py-10 md:py-14 lg:grid-cols-[1fr_370px]">
-        {/* Left Content Column */}
-        <div className="space-y-8">
-          {/* Course Overview Card */}
+      {/* ───────────────────────── Body: content + slip ───────────────────────── */}
+      {/* Desktop: the slip is sticky inside this grid, so it stays locked while the content scrolls and releases at the footer. */}
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-12 px-6 pb-0 lg:grid-cols-[minmax(0,1fr)_430px] lg:pb-16">
+        {/* Scrolling content */}
+        <div className="min-w-0 space-y-12 pt-12 lg:pt-16">
           {course.overview && (
-            <section className="rounded-2xl border border-zinc-200/90 bg-white p-7 shadow-xs sm:p-8">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#2d4a35]/10 text-[#2d4a35]">
-                  <BookOpen className="h-5 w-5" />
-                </span>
-                <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-widest text-[#2d4a35]">
-                    About This Program
-                  </div>
-                  <h2 className="text-xl font-bold text-[#1a2b20]">Course Overview</h2>
-                </div>
-              </div>
-              <div className="mt-5 text-sm leading-relaxed whitespace-pre-line text-zinc-700 sm:text-base">
+            <section className="space-y-4">
+              <SectionHeading>Overview</SectionHeading>
+              <div className="whitespace-pre-line text-base leading-relaxed" style={{ color: NAVY }}>
                 {course.overview}
               </div>
             </section>
           )}
 
-          {/* What You Will Learn (Bento Module Cards) */}
-          {course.syllabus.length > 0 && (
-            <section className="rounded-2xl border border-zinc-200/90 bg-white p-7 shadow-xs sm:p-8">
-              <div className="flex items-center justify-between gap-4 border-b border-zinc-100 pb-5">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#2d4a35] text-white">
-                    <CheckCircle2 className="h-5 w-5" />
-                  </span>
-                  <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-widest text-[#2d4a35]">
-                      Curriculum &amp; Modules
-                    </div>
-                    <h2 className="text-xl font-bold text-[#1a2b20]">What you will learn</h2>
-                  </div>
-                </div>
-                <span className="rounded-full bg-[#f2f6f3] px-3 py-1 text-xs font-semibold text-[#2d4a35]">
-                  {course.syllabus.length} Key Topics
-                </span>
-              </div>
+          <Divider />
 
-              <ul className="mt-6 grid grid-cols-1 gap-3.5">
-                {course.syllabus.map((item, i) => (
-                  <li
-                    key={i}
-                    className="group flex items-start gap-4 rounded-xl border border-zinc-200/70 bg-[#f9fbf9] p-4 transition hover:border-[#2d4a35]/40 hover:bg-white hover:shadow-xs"
-                  >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#2d4a35] font-mono text-xs font-bold text-white">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="pt-0.5 text-sm font-medium leading-relaxed text-zinc-800">
-                      {item}
-                    </span>
+          <section className="grid gap-10 sm:grid-cols-2">
+            <div className="space-y-3">
+              <SectionHeading>Prerequisites</SectionHeading>
+              <p className="text-sm leading-relaxed" style={{ color: NAVY }}>
+                {P.prerequisites}
+              </p>
+            </div>
+            <div className="space-y-3">
+              <SectionHeading>Delivery</SectionHeading>
+              <p className="text-sm leading-relaxed" style={{ color: NAVY }}>
+                {course.mode}
+                {course.schedule && <> · {course.schedule}</>}
+              </p>
+            </div>
+          </section>
+
+          <Divider />
+
+          <section className="space-y-4">
+            <SectionHeading>Module lead</SectionHeading>
+            <div className="flex items-start gap-5">
+              {/* Initials placeholder until a real instructor photo is available. */}
+              <div
+                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-lg font-bold text-white"
+                style={{ backgroundColor: NAVY }}
+                aria-hidden
+              >
+                MA
+              </div>
+              <div className="space-y-1">
+                <p className="font-semibold" style={{ color: NAVY }}>
+                  Dr. Mohamad Aslam
+                </p>
+                <p className="text-sm" style={{ color: MUTED }}>
+                  Lead instructor, {course.software || "Stats2Econo"} programme
+                </p>
+                <p className="pt-2 text-sm leading-relaxed" style={{ color: NAVY }}>
+                  {P.leadBio}
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <Divider />
+
+          <section className="grid gap-10 sm:grid-cols-2">
+            <div className="space-y-3">
+              <SectionHeading>Key outcomes</SectionHeading>
+              <ul className="space-y-2.5 text-sm leading-relaxed" style={{ color: NAVY }}>
+                {P.keyOutcomes.map((item) => (
+                  <li key={item} className="flex gap-3">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: GREEN }} />
+                    {item}
                   </li>
                 ))}
               </ul>
-            </section>
+            </div>
+            <div className="space-y-3">
+              <SectionHeading>Desired skills</SectionHeading>
+              <ul className="space-y-2.5 text-sm leading-relaxed" style={{ color: NAVY }}>
+                {P.desiredSkills.map((item) => (
+                  <li key={item} className="flex gap-3">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: GREEN }} />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          {course.syllabus.length > 0 && (
+            <>
+              <Divider />
+              <section className="space-y-6">
+                <SectionHeading>Lecture programme</SectionHeading>
+                <ol className="relative space-y-7 border-l-2 pl-8" style={{ borderColor: "#c9d3e0" }}>
+                  {course.syllabus.map((item, i) => (
+                    <li key={i} className="relative">
+                      <span
+                        className="absolute -left-[41px] top-1 h-4 w-4 rounded-full border-4"
+                        style={{ backgroundColor: PAGE, borderColor: GREEN }}
+                        aria-hidden
+                      />
+                      <p className="text-xs font-semibold tracking-wider" style={{ color: GREEN }}>
+                        WK {String(i + 1).padStart(2, "0")}
+                      </p>
+                      <p className="mt-1 text-base font-semibold" style={{ color: NAVY }}>
+                        {item}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            </>
           )}
 
-          {/* Methodology & Instructor Guarantee Banner */}
-          <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#192e20] via-[#2d4a35] to-[#192e20] p-7 text-white shadow-md sm:p-8">
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#a8d5b5]">
-                  <GraduationCap className="h-4 w-4" /> Taught Live by Dr. Mohamad Aslam
-                </div>
-                <h3 className="text-lg font-bold text-white">
-                  From Mathematical Proof to Reproducible Code
-                </h3>
-                <p className="max-w-xl text-xs leading-relaxed text-white/80 sm:text-sm">
-                  Every session combines theoretical derivations with live software execution, individual error troubleshooting, and a verified certificate from STATS2ECONO APPLIED RESEARCH Pvt. Ltd.
-                </p>
-              </div>
-              <div className="flex shrink-0 flex-col items-center rounded-xl border border-white/15 bg-white/10 px-5 py-4 text-center backdrop-blur-xs">
-                <Award className="h-7 w-7 text-[#a8d5b5]" />
-                <span className="mt-1.5 text-xs font-bold text-white">Official Certificate</span>
-                <span className="text-[10px] text-white/70">Issued upon completion</span>
-              </div>
+          <Divider />
+
+          <section className="grid gap-10 sm:grid-cols-2">
+            <div className="space-y-3">
+              <SectionHeading>Assessment</SectionHeading>
+              <p className="text-sm leading-relaxed" style={{ color: NAVY }}>
+                {P.assessment}
+              </p>
+            </div>
+            <div className="space-y-3">
+              <SectionHeading>Further reading</SectionHeading>
+              <ul className="space-y-2.5 text-sm italic leading-relaxed" style={{ color: MUTED }}>
+                {P.furtherReading.map((item, i) => (
+                  <li key={i}>• {item}</li>
+                ))}
+              </ul>
             </div>
           </section>
         </div>
 
-        {/* Right Sticky Sidebar: Executive Enrollment Card */}
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-lg">
-            {/* Top Accent Strip */}
-            <div className="bg-gradient-to-r from-[#13261b] via-[#2d4a35] to-[#c0392b] px-6 py-3 text-xs font-semibold tracking-wider text-white uppercase">
-              Course Registration
+        {/* Payment slip. Desktop: sticky, starts right under the arch and stays locked until the grid (content) ends at the footer. Mobile: full width after the content, just above the footer. */}
+        <aside id="payment-slip" className="-mx-6 lg:sticky lg:top-24 lg:-mt-4 lg:mx-0 lg:flex lg:min-h-[calc(100vh-7.5rem)] lg:flex-col lg:self-start">
+          <div
+            className="flex flex-1 flex-col justify-between rounded-none p-8 text-white shadow-none lg:rounded-3xl lg:p-10 lg:shadow-xl [@media(max-height:900px)]:lg:p-8"
+            style={{ backgroundColor: NAVY }}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-medium text-white/60">Course fee</p>
+                <p className="mt-1 text-6xl font-bold tracking-tight [@media(max-height:900px)]:text-5xl">{formatPrice(course.price_inr)}</p>
+              </div>
+              {course.enrollment_open ? (
+                <span className="rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-semibold text-emerald-200 ring-1 ring-emerald-300/30">
+                  Open
+                </span>
+              ) : (
+                <span className="rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-200 ring-1 ring-amber-300/30">
+                  Closed
+                </span>
+              )}
             </div>
 
-            <div className="p-6">
-              <div className="flex items-baseline justify-between">
-                <div>
-                  <div className="text-xs font-medium text-zinc-500">Course Fee</div>
-                  <div className="mt-1 text-3xl font-bold tracking-tight text-[#13261b]">
-                    {formatPrice(course.price_inr)}
-                  </div>
-                </div>
-                {course.enrollment_open ? (
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">
-                    Admissions Open
-                  </span>
-                ) : (
-                  <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
-                    Batch Closed
-                  </span>
-                )}
+            <div className="mt-12 grid grid-cols-2 gap-x-8 gap-y-12 border-t border-white/15 pt-12 [@media(max-height:900px)]:mt-6 [@media(max-height:900px)]:gap-y-6 [@media(max-height:900px)]:pt-6">
+              <div>
+                <p className="text-base text-white/60">Assessment</p>
+                <p className="mt-2 text-2xl font-medium leading-snug [@media(max-height:900px)]:mt-1 [@media(max-height:900px)]:text-xl">{P.assessmentShort}</p>
               </div>
-
-              {course.price_inr > 0 && (
-                <div className="mt-1 text-xs text-zinc-500">
-                  Inclusive of all taxes · Scholar concessions applied
-                </div>
-              )}
-
-              <div className="mt-6">
-                <EnrollButton
-                  courseId={course.id}
-                  slug={course.slug}
-                  title={course.title}
-                  isFree={course.price_inr === 0}
-                  isLoggedIn={Boolean(profile)}
-                  profileCompleted={Boolean(profile?.profile_completed)}
-                  enrolled={enrolled}
-                  enrollmentOpen={course.enrollment_open}
-                />
+              <div>
+                <p className="text-base text-white/60">Awarding body</p>
+                <p className="mt-2 text-2xl font-medium leading-snug [@media(max-height:900px)]:mt-1 [@media(max-height:900px)]:text-xl">Stats2Econo</p>
               </div>
+              {slipFacts.map(({ label, value, wide }) => (
+                <div key={label} className={wide ? "col-span-2" : ""}>
+                  <p className="text-base text-white/60">{label}</p>
+                  <p className="mt-2 text-2xl font-medium leading-snug [@media(max-height:900px)]:mt-1 [@media(max-height:900px)]:text-xl">{value}</p>
+                </div>
+              ))}
+            </div>
 
-              {facts.length > 0 && (
-                <dl className="mt-6 space-y-3.5 border-t border-zinc-100 pt-5 text-sm">
-                  {facts.map(({ icon: Icon, label, value }) => (
-                    <div key={label} className="flex items-start gap-3">
-                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#f2f6f3] text-[#2d4a35]">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <div>
-                        <dt className="text-xs text-zinc-500">{label}</dt>
-                        <dd className="font-semibold text-zinc-900">{value}</dd>
-                      </div>
-                    </div>
-                  ))}
-                </dl>
-              )}
+            {/* Register / pay action sits at the bottom of the slip. */}
+            <div className="mt-auto pt-8 [@media(max-height:900px)]:pt-5">
+              <EnrollButton
+                courseId={course.id}
+                slug={course.slug}
+                title={course.title}
+                isFree={course.price_inr === 0}
+                isLoggedIn={Boolean(profile)}
+                profileCompleted={Boolean(profile?.profile_completed)}
+                enrolled={enrolled}
+                enrollmentOpen={course.enrollment_open}
+                buttonClassName={CTA_CLASS}
+              />
 
               {course.brochure_url && (
                 <a
                   href={course.brochure_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg border border-[#2d4a35]/30 bg-[#f2f6f3] px-4 py-2.5 text-xs font-bold text-[#2d4a35] transition hover:bg-[#e4ede6]"
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-white/40 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
                 >
-                  <FileText className="h-4 w-4" /> Download Course Brochure (PDF)
+                  <ArrowDown className="h-4 w-4" /> Download course brochure (PDF)
                 </a>
               )}
             </div>
 
-            <div className="border-t border-zinc-100 bg-zinc-50/70 px-6 py-3.5">
-              <p className="flex items-center gap-2 text-[11px] leading-relaxed text-zinc-500">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-[#2d4a35]" />
-                <span>
-                  Secured by Razorpay. View{" "}
-                  <Link href="/terms-of-use-and-refund-policy" className="font-medium text-[#2d4a35] hover:underline">
-                    refund policy
-                  </Link>
-                  .
-                </span>
-              </p>
-            </div>
+            <p className="mt-6 [@media(max-height:900px)]:mt-4 flex items-start gap-2 text-[11px] leading-relaxed text-white/60">
+              <ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0" />
+              <span>
+                Secured by Razorpay. View the{" "}
+                <Link href="/terms-of-use-and-refund-policy" className="underline hover:text-white">
+                  refund policy
+                </Link>
+                .
+              </span>
+            </p>
           </div>
         </aside>
       </div>
