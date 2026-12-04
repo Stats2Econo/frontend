@@ -11,9 +11,8 @@ const navLinks = [
   { name: "Home", href: "/" },
   { name: "Courses", href: "/courses" },
   { name: "Our Journey", href: "/our-journey" },
+  { name: "Fee Details", href: "/fee-details" },
   { name: "FAQs", href: "/faqs" },
-  { name: "Team", href: "/team" },
-  { name: "Blog", href: "/blog" },
 ];
 
 export interface HeaderUser {
