@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import JourneyHero from "../../components/JourneyHero";
+import PeopleSection from "../../components/PeopleSection";
 
 export const metadata: Metadata = { title: "Our Journey" };
 
@@ -210,6 +211,7 @@ export default function OurJourneyPage() {
           ))}
         </blockquote>
       </article>
+      <PeopleSection />
     </div>
   );
 }
