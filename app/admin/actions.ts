@@ -10,6 +10,9 @@ import type { ContentType, FormState } from "@/lib/types";
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 const nullable = (fd: FormData, key: string) => str(fd, key) || null;
+/** Newline-separated textarea → trimmed, non-empty lines (stored as text[]). */
+const lines = (fd: FormData, key: string) =>
+  str(fd, key).split("\n").map((l) => l.trim()).filter(Boolean);
 const bool = (fd: FormData, key: string) => fd.get(key) === "on";
 const int = (fd: FormData, key: string, fallback = 0) => {
   const n = Number.parseInt(str(fd, key), 10);
@@ -71,7 +74,14 @@ export async function saveCourse(_prev: FormState | undefined, fd: FormData): Pr
     start_date: nullable(fd, "start_date"),
     end_date: nullable(fd, "end_date"),
     price_inr: price,
-    syllabus: str(fd, "syllabus").split("\n").map((l) => l.trim()).filter(Boolean),
+    syllabus: lines(fd, "syllabus"),
+    prerequisites: str(fd, "prerequisites"),
+    assessment_short: str(fd, "assessment_short"),
+    assessment: str(fd, "assessment"),
+    lead_bio: str(fd, "lead_bio"),
+    key_outcomes: lines(fd, "key_outcomes"),
+    desired_skills: lines(fd, "desired_skills"),
+    further_reading: lines(fd, "further_reading"),
     brochure_url: nullable(fd, "brochure_url"),
     is_published: bool(fd, "is_published"),
     is_featured: bool(fd, "is_featured"),

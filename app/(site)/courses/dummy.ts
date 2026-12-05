@@ -1,5 +1,15 @@
 import type { Course } from "@/lib/types";
 
+const EMPTY_DETAILS = {
+  prerequisites: "",
+  assessment_short: "",
+  assessment: "",
+  lead_bio: "",
+  key_outcomes: [],
+  desired_skills: [],
+  further_reading: [],
+} satisfies Partial<Course>;
+
 /**
  * Placeholder courses displayed when no live courses are published in the DB.
  * These are for design/preview purposes only. Swap real courses via the admin panel.
@@ -20,6 +30,7 @@ export const DUMMY_COURSES: Course[] = [
     end_date: null,
     price_inr: 7500,
     syllabus: [],
+    ...EMPTY_DETAILS,
     brochure_url: null,
     is_published: true,
     is_featured: true,
@@ -43,6 +54,7 @@ export const DUMMY_COURSES: Course[] = [
     end_date: null,
     price_inr: 4500,
     syllabus: [],
+    ...EMPTY_DETAILS,
     brochure_url: null,
     is_published: true,
     is_featured: false,
@@ -66,6 +78,7 @@ export const DUMMY_COURSES: Course[] = [
     end_date: null,
     price_inr: 6000,
     syllabus: [],
+    ...EMPTY_DETAILS,
     brochure_url: null,
     is_published: true,
     is_featured: false,
@@ -89,6 +102,7 @@ export const DUMMY_COURSES: Course[] = [
     end_date: null,
     price_inr: 5500,
     syllabus: [],
+    ...EMPTY_DETAILS,
     brochure_url: null,
     is_published: true,
     is_featured: false,
@@ -112,6 +126,7 @@ export const DUMMY_COURSES: Course[] = [
     end_date: null,
     price_inr: 3500,
     syllabus: [],
+    ...EMPTY_DETAILS,
     brochure_url: null,
     is_published: true,
     is_featured: false,
@@ -135,6 +150,7 @@ export const DUMMY_COURSES: Course[] = [
     end_date: null,
     price_inr: 6500,
     syllabus: [],
+    ...EMPTY_DETAILS,
     brochure_url: null,
     is_published: true,
     is_featured: false,

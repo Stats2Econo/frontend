@@ -2,6 +2,7 @@
 // Usage:
 //   node scripts/db.mjs migrate   → applies db/migrations/*.sql that have not run yet
 //   node scripts/db.mjs seed      → runs db/seed.sql
+//   node scripts/db.mjs mock      → runs db/mock.sql (fake courses for development)
 //
 // Reads DATABASE_URL from the environment, or from .env.local / .env.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
@@ -56,8 +57,18 @@ try {
   } else if (command === "seed") {
     await client.query(readFileSync(join(root, "db", "seed.sql"), "utf8"));
     console.log("Seed data inserted.");
+  } else if (command === "mock") {
+    await client.query("begin");
+    try {
+      await client.query(readFileSync(join(root, "db", "mock.sql"), "utf8"));
+      await client.query("commit");
+    } catch (err) {
+      await client.query("rollback");
+      throw err;
+    }
+    console.log("Mock data inserted.");
   } else {
-    console.error("Usage: node scripts/db.mjs <migrate|seed>");
+    console.error("Usage: node scripts/db.mjs <migrate|seed|mock>");
     process.exitCode = 1;
   }
 } catch (err) {

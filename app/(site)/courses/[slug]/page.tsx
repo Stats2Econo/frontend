@@ -6,7 +6,6 @@ import { ArrowLeft, ArrowDown, ShieldCheck } from "lucide-react";
 import { getCourseBySlug, isUserEnrolled } from "@/lib/courses";
 import { getProfile } from "@/lib/auth";
 import { formatDate, formatPrice, getCourseImage } from "@/lib/format";
-import { COURSE_PLACEHOLDERS as P } from "@/lib/course-placeholders";
 import EnrollButton from "./EnrollButton";
 
 /* Palette: green hero with arch, navy payment slip, green call-to-action, light blue-grey page. */
@@ -17,7 +16,7 @@ const PAGE = "#e9eef5";
 const MUTED = "#4a5b75";
 
 const CTA_CLASS =
-  "inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2e7d4f] px-6 py-4 text-base font-semibold text-white transition hover:bg-[#256a41] disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2e7d4f] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#256a41] disabled:cursor-not-allowed disabled:opacity-60";
 
 export async function generateMetadata(props: PageProps<"/courses/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
@@ -35,6 +34,19 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 
 function Divider() {
   return <hr className="border-t" style={{ borderColor: "#c9d3e0" }} />;
+}
+
+function BulletList({ items }: { items: string[] }) {
+  return (
+    <ul className="space-y-2.5 text-sm leading-relaxed" style={{ color: NAVY }}>
+      {items.map((item, i) => (
+        <li key={i} className="flex gap-3">
+          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: GREEN }} />
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
@@ -112,9 +124,9 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
 
       {/* ───────────────────────── Body: content + slip ───────────────────────── */}
       {/* Desktop: the slip is sticky inside this grid, so it stays locked while the content scrolls and releases at the footer. */}
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-12 px-6 pb-0 lg:grid-cols-[minmax(0,1fr)_430px] lg:pb-16">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-12 px-6 pb-0 lg:grid-cols-[minmax(0,1fr)_390px]">
         {/* Scrolling content */}
-        <div className="min-w-0 space-y-12 pt-12 lg:pt-16">
+        <div className="min-w-0 space-y-12 pt-12 pb-16 lg:pt-16">
           {course.overview && (
             <section className="space-y-4">
               <SectionHeading>Overview</SectionHeading>
@@ -127,12 +139,14 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
           <Divider />
 
           <section className="grid gap-10 sm:grid-cols-2">
-            <div className="space-y-3">
-              <SectionHeading>Prerequisites</SectionHeading>
-              <p className="text-sm leading-relaxed" style={{ color: NAVY }}>
-                {P.prerequisites}
-              </p>
-            </div>
+            {course.prerequisites && (
+              <div className="space-y-3">
+                <SectionHeading>Prerequisites</SectionHeading>
+                <p className="whitespace-pre-line text-sm leading-relaxed" style={{ color: NAVY }}>
+                  {course.prerequisites}
+                </p>
+              </div>
+            )}
             <div className="space-y-3">
               <SectionHeading>Delivery</SectionHeading>
               <p className="text-sm leading-relaxed" style={{ color: NAVY }}>
@@ -162,39 +176,34 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                 <p className="text-sm" style={{ color: MUTED }}>
                   Lead instructor, {course.software || "Stats2Econo"} programme
                 </p>
-                <p className="pt-2 text-sm leading-relaxed" style={{ color: NAVY }}>
-                  {P.leadBio}
-                </p>
+                {course.lead_bio && (
+                  <p className="whitespace-pre-line pt-2 text-sm leading-relaxed" style={{ color: NAVY }}>
+                    {course.lead_bio}
+                  </p>
+                )}
               </div>
             </div>
           </section>
 
-          <Divider />
-
-          <section className="grid gap-10 sm:grid-cols-2">
-            <div className="space-y-3">
-              <SectionHeading>Key outcomes</SectionHeading>
-              <ul className="space-y-2.5 text-sm leading-relaxed" style={{ color: NAVY }}>
-                {P.keyOutcomes.map((item) => (
-                  <li key={item} className="flex gap-3">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: GREEN }} />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="space-y-3">
-              <SectionHeading>Desired skills</SectionHeading>
-              <ul className="space-y-2.5 text-sm leading-relaxed" style={{ color: NAVY }}>
-                {P.desiredSkills.map((item) => (
-                  <li key={item} className="flex gap-3">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: GREEN }} />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
+          {(course.key_outcomes.length > 0 || course.desired_skills.length > 0) && (
+            <>
+              <Divider />
+              <section className="grid gap-10 sm:grid-cols-2">
+                {course.key_outcomes.length > 0 && (
+                  <div className="space-y-3">
+                    <SectionHeading>Key outcomes</SectionHeading>
+                    <BulletList items={course.key_outcomes} />
+                  </div>
+                )}
+                {course.desired_skills.length > 0 && (
+                  <div className="space-y-3">
+                    <SectionHeading>Desired skills</SectionHeading>
+                    <BulletList items={course.desired_skills} />
+                  </div>
+                )}
+              </section>
+            </>
+          )}
 
           {course.syllabus.length > 0 && (
             <>
@@ -222,36 +231,43 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
             </>
           )}
 
-          <Divider />
-
-          <section className="grid gap-10 sm:grid-cols-2">
-            <div className="space-y-3">
-              <SectionHeading>Assessment</SectionHeading>
-              <p className="text-sm leading-relaxed" style={{ color: NAVY }}>
-                {P.assessment}
-              </p>
-            </div>
-            <div className="space-y-3">
-              <SectionHeading>Further reading</SectionHeading>
-              <ul className="space-y-2.5 text-sm italic leading-relaxed" style={{ color: MUTED }}>
-                {P.furtherReading.map((item, i) => (
-                  <li key={i}>• {item}</li>
-                ))}
-              </ul>
-            </div>
-          </section>
+          {(course.assessment || course.further_reading.length > 0) && (
+            <>
+              <Divider />
+              <section className="grid gap-10 sm:grid-cols-2">
+                {course.assessment && (
+                  <div className="space-y-3">
+                    <SectionHeading>Assessment</SectionHeading>
+                    <p className="whitespace-pre-line text-sm leading-relaxed" style={{ color: NAVY }}>
+                      {course.assessment}
+                    </p>
+                  </div>
+                )}
+                {course.further_reading.length > 0 && (
+                  <div className="space-y-3">
+                    <SectionHeading>Further reading</SectionHeading>
+                    <ul className="space-y-2.5 text-sm italic leading-relaxed" style={{ color: MUTED }}>
+                      {course.further_reading.map((item, i) => (
+                        <li key={i}>• {item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </section>
+            </>
+          )}
         </div>
 
         {/* Payment slip. Desktop: sticky, starts right under the arch and stays locked until the grid (content) ends at the footer. Mobile: full width after the content, just above the footer. */}
-        <aside id="payment-slip" className="-mx-6 lg:sticky lg:top-24 lg:-mt-4 lg:mx-0 lg:flex lg:min-h-[calc(100vh-7.5rem)] lg:flex-col lg:self-start">
+        <aside id="payment-slip" className="-mx-6 lg:sticky lg:top-20 lg:-mt-4 lg:mx-0 lg:h-[calc(100dvh-5rem)] lg:self-start">
           <div
-            className="flex flex-1 flex-col justify-between rounded-none p-8 text-white shadow-none lg:rounded-3xl lg:p-10 lg:shadow-xl [@media(max-height:900px)]:lg:p-8"
+            className="flex h-full flex-col overflow-y-auto rounded-none p-6 text-white shadow-none lg:rounded-t-2xl lg:rounded-b-none lg:p-7 lg:shadow-xl"
             style={{ backgroundColor: NAVY }}
           >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-medium text-white/60">Course fee</p>
-                <p className="mt-1 text-6xl font-bold tracking-tight [@media(max-height:900px)]:text-5xl">{formatPrice(course.price_inr)}</p>
+                <p className="mt-1 text-4xl font-bold tracking-tight">{formatPrice(course.price_inr)}</p>
               </div>
               {course.enrollment_open ? (
                 <span className="rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-semibold text-emerald-200 ring-1 ring-emerald-300/30">
@@ -264,25 +280,27 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
               )}
             </div>
 
-            <div className="mt-12 grid grid-cols-2 gap-x-8 gap-y-12 border-t border-white/15 pt-12 [@media(max-height:900px)]:mt-6 [@media(max-height:900px)]:gap-y-6 [@media(max-height:900px)]:pt-6">
+            <div className="mt-5 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-white/15 pt-5">
+              {course.assessment_short && (
+                <div>
+                  <p className="text-xs text-white/60">Assessment</p>
+                  <p className="mt-1 text-sm font-semibold leading-snug">{course.assessment_short}</p>
+                </div>
+              )}
               <div>
-                <p className="text-base text-white/60">Assessment</p>
-                <p className="mt-2 text-2xl font-medium leading-snug [@media(max-height:900px)]:mt-1 [@media(max-height:900px)]:text-xl">{P.assessmentShort}</p>
-              </div>
-              <div>
-                <p className="text-base text-white/60">Awarding body</p>
-                <p className="mt-2 text-2xl font-medium leading-snug [@media(max-height:900px)]:mt-1 [@media(max-height:900px)]:text-xl">Stats2Econo</p>
+                <p className="text-xs text-white/60">Awarding body</p>
+                <p className="mt-1 text-sm font-semibold leading-snug">Stats2Econo</p>
               </div>
               {slipFacts.map(({ label, value, wide }) => (
                 <div key={label} className={wide ? "col-span-2" : ""}>
-                  <p className="text-base text-white/60">{label}</p>
-                  <p className="mt-2 text-2xl font-medium leading-snug [@media(max-height:900px)]:mt-1 [@media(max-height:900px)]:text-xl">{value}</p>
+                  <p className="text-xs text-white/60">{label}</p>
+                  <p className="mt-1 text-sm font-semibold leading-snug">{value}</p>
                 </div>
               ))}
             </div>
 
             {/* Register / pay action sits at the bottom of the slip. */}
-            <div className="mt-auto pt-8 [@media(max-height:900px)]:pt-5">
+            <div className="mt-auto pt-6">
               <EnrollButton
                 courseId={course.id}
                 slug={course.slug}
@@ -307,7 +325,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
               )}
             </div>
 
-            <p className="mt-6 [@media(max-height:900px)]:mt-4 flex items-start gap-2 text-[11px] leading-relaxed text-white/60">
+            <p className="mt-4 flex items-start gap-2 text-[11px] leading-relaxed text-white/60">
               <ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0" />
               <span>
                 Secured by Razorpay. View the{" "}

@@ -71,6 +71,44 @@ export default function CourseForm({ course }: { course?: Course }) {
       </div>
 
       <div className="card space-y-5 p-6">
+        <div>
+          <h2 className="text-sm font-semibold text-ink">Course page details</h2>
+          <p className="mt-1 text-xs text-zinc-500">Any section left empty is hidden on the course page.</p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="block sm:col-span-2">
+            <span className="label">Prerequisites</span>
+            <textarea name="prerequisites" rows={3} defaultValue={course?.prerequisites} className="input" placeholder="What students should know before joining" />
+          </label>
+          <label className="block sm:col-span-2">
+            <span className="label">Module lead bio</span>
+            <textarea name="lead_bio" rows={4} defaultValue={course?.lead_bio} className="input" placeholder="Academic background, teaching experience, research interests" />
+          </label>
+          <label className="block">
+            <span className="label">Key outcomes</span>
+            <textarea name="key_outcomes" rows={5} defaultValue={course?.key_outcomes.join("\n")} className="input" placeholder="One outcome per line" />
+          </label>
+          <label className="block">
+            <span className="label">Desired skills</span>
+            <textarea name="desired_skills" rows={5} defaultValue={course?.desired_skills.join("\n")} className="input" placeholder="One skill per line" />
+          </label>
+          <label className="block">
+            <span className="label">Assessment (short)</span>
+            <input name="assessment_short" defaultValue={course?.assessment_short} placeholder="Online coursework" className="input" />
+            <span className="mt-1 block text-xs text-zinc-500">Shown on the payment slip.</span>
+          </label>
+          <label className="block sm:col-span-2">
+            <span className="label">Assessment</span>
+            <textarea name="assessment" rows={3} defaultValue={course?.assessment} className="input" placeholder="How students are assessed" />
+          </label>
+          <label className="block sm:col-span-2">
+            <span className="label">Further reading</span>
+            <textarea name="further_reading" rows={4} defaultValue={course?.further_reading.join("\n")} className="input" placeholder="One reference per line" />
+          </label>
+        </div>
+      </div>
+
+      <div className="card space-y-5 p-6">
         <h2 className="text-sm font-semibold text-ink">Schedule &amp; details</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">

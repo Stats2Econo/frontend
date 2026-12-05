@@ -39,6 +39,13 @@ export interface Course {
   end_date: string | null;
   price_inr: number;
   syllabus: string[];
+  prerequisites: string;
+  assessment_short: string;
+  assessment: string;
+  lead_bio: string;
+  key_outcomes: string[];
+  desired_skills: string[];
+  further_reading: string[];
   brochure_url: string | null;
   is_published: boolean;
   is_featured: boolean;
