@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, CreditCard, LayoutDashboard, Mail, Megaphone, Users } from "lucide-react";
+import { BookOpen, CreditCard, LayoutDashboard, Mail, Megaphone, Star, Users } from "lucide-react";
 
 const items = [
   { name: "Overview", href: "/admin", icon: LayoutDashboard },
   { name: "Courses", href: "/admin/courses", icon: BookOpen },
   { name: "Students", href: "/admin/users", icon: Users },
   { name: "Announcements", href: "/admin/announcements", icon: Megaphone },
+  { name: "Reviews", href: "/admin/reviews", icon: Star },
   { name: "Payments", href: "/admin/payments", icon: CreditCard },
   { name: "Messages", href: "/admin/messages", icon: Mail },
 ];

@@ -9,7 +9,8 @@
     "lint": "eslint",
     "db:migrate": "node scripts/db.mjs migrate",
     "db:seed": "node scripts/db.mjs seed",
-    "db:mock": "node scripts/db.mjs mock"
+    "db:mock": "node scripts/db.mjs mock",
+    "db:mock-reviews": "node scripts/db.mjs mock-reviews"
   },
   "dependencies": {
     "lucide-react": "^1.43.0",

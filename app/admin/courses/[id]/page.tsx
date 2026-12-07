@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink, FileText, Link2, PlayCircle, StickyNote } from "lucide-react";
 import { query, queryOne } from "@/lib/db";
 import { formatDate } from "@/lib/format";
-import type { Announcement, Course, CourseContent, Enrollment, Profile } from "@/lib/types";
+import type { Announcement, Course, CourseContent, Enrollment, Profile, Review } from "@/lib/types";
+import { summarize } from "@/lib/reviews";
+import Stars from "@/app/components/Stars";
 import SubmitButton from "@/app/components/ui/SubmitButton";
 import AnnouncementList from "@/app/components/AnnouncementList";
 import { deleteAnnouncement, deleteContent, deleteCourse, setEnrollmentStatus } from "../../actions";
@@ -12,6 +14,8 @@ import CourseForm from "../CourseForm";
 import ContentForm from "./ContentForm";
 import EnrollForm from "../../users/EnrollForm";
 import AnnouncementForm from "../../announcements/AnnouncementForm";
+import ReviewForm from "../../reviews/ReviewForm";
+import ReviewList from "../../reviews/ReviewList";
 import { EmptyRow, PageHeader, Table, Tabs, Td, Th } from "../../ui";
 
 export const metadata: Metadata = { title: "Edit course" };
@@ -33,6 +37,7 @@ export default async function AdminCoursePage(props: PageProps<"/admin/courses/[
     { key: "content", label: "Content", href: `${base}?tab=content` },
     { key: "students", label: "Students", href: `${base}?tab=students` },
     { key: "announcements", label: "Announcements", href: `${base}?tab=announcements` },
+    { key: "reviews", label: "Reviews", href: `${base}?tab=reviews` },
   ];
 
   return (
@@ -91,6 +96,7 @@ export default async function AdminCoursePage(props: PageProps<"/admin/courses/[
       {tab === "content" && <ContentTab course={course} editId={editId} />}
       {tab === "students" && <StudentsTab course={course} />}
       {tab === "announcements" && <AnnouncementsTab course={course} />}
+      {tab === "reviews" && <ReviewsTab course={course} editId={editId} />}
     </div>
   );
 }
@@ -269,6 +275,44 @@ async function AnnouncementsTab({ course }: { course: Course }) {
           courses={[{ id: course.id, title: course.title }]}
           fixedCourseId={course.id}
           returnTo={`/admin/courses/${course.id}?tab=announcements`}
+        />
+      </section>
+    </div>
+  );
+}
+
+async function ReviewsTab({ course, editId }: { course: Course; editId: string | null }) {
+  const reviews = await query<Review>(
+    "select * from reviews where course_id = $1 order by sort_order asc, created_at desc",
+    [course.id],
+  );
+  const editing = editId ? reviews.find((r) => r.id === editId) : undefined;
+  const summary = summarize(reviews.filter((r) => r.is_published));
+  const base = `/admin/courses/${course.id}?tab=reviews`;
+
+  return (
+    <div className="grid grid-cols-1 gap-8 xl:grid-cols-[1fr_400px]">
+      <section>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-ink">Reviews ({reviews.length})</h2>
+          {summary.count > 0 && (
+            <div className="flex items-center gap-2 text-sm text-zinc-600">
+              <Stars rating={summary.average} size={14} />
+              <span className="font-semibold text-ink">{summary.average.toFixed(1)}</span>
+              <span>average shown on the course page</span>
+            </div>
+          )}
+        </div>
+        <ReviewList reviews={reviews} editId={editId} editHref={(id) => `${base}&edit=${id}`} showCourse={false} />
+      </section>
+      <section>
+        <h2 className="mb-3 text-sm font-semibold text-ink">{editing ? "Edit review" : "Add review"}</h2>
+        <ReviewForm
+          key={editing?.id ?? "new"}
+          courses={[{ id: course.id, title: course.title }]}
+          fixedCourseId={course.id}
+          review={editing}
+          returnTo={base}
         />
       </section>
     </div>
