@@ -31,7 +31,7 @@ export default function ReviewsSlider({ reviews }: { reviews: SliderReview[] }) 
   return (
     <div>
       <div
-        className="mt-10 cursor-grab touch-pan-y select-none overflow-hidden pb-4 active:cursor-grabbing"
+        className="mt-8 cursor-grab touch-pan-y select-none overflow-hidden pb-4 active:cursor-grabbing"
         {...viewportProps}
       >
         <ul ref={trackRef} className="flex w-max gap-6 px-6 will-change-transform">
@@ -42,13 +42,13 @@ export default function ReviewsSlider({ reviews }: { reviews: SliderReview[] }) 
               <li
                 key={`${review.id}-${idx}`}
                 aria-hidden={isCopy || undefined}
-                className="flex w-[320px] shrink-0 flex-col rounded-2xl bg-white p-6 text-[#1a2b20] shadow-xl ring-1 ring-black/5 sm:w-[370px]"
+                className="flex w-[320px] shrink-0 flex-col rounded-2xl bg-white p-5 text-[#1a2b20] shadow-xl ring-1 ring-black/5 sm:w-[400px]"
               >
                 <div className="flex items-center justify-between gap-3">
                   {review.rating ? (
-                    <Stars rating={review.rating} size={16} />
+                    <Stars rating={review.rating} size={16} showValue />
                   ) : (
-                    <Quote className="h-6 w-6 text-[#2d4a35]/40" aria-hidden />
+                    <Quote className="h-5 w-5 text-[#2d4a35]/40" aria-hidden />
                   )}
                   {review.course && (
                     <span className="truncate rounded-full bg-[#e8f3ec] px-2.5 py-0.5 text-[10px] font-semibold text-[#2d4a35]">
@@ -57,12 +57,12 @@ export default function ReviewsSlider({ reviews }: { reviews: SliderReview[] }) 
                   )}
                 </div>
 
-                <blockquote className="mt-4 line-clamp-6 flex-1 text-sm leading-relaxed text-zinc-700">
+                <blockquote className="mt-3 line-clamp-4 flex-1 text-sm leading-relaxed text-zinc-700">
                   &ldquo;{review.body}&rdquo;
                 </blockquote>
 
-                <div className="mt-5 flex items-center gap-3 border-t border-zinc-100 pt-4">
-                  <Avatar name={review.name} src={review.avatar} size={40} />
+                <div className="mt-4 flex items-center gap-3 border-t border-zinc-100 pt-3">
+                  <Avatar name={review.name} src={review.avatar} size={36} />
                   <div className="min-w-0">
                     <div className="truncate text-sm font-bold text-zinc-900">{review.name}</div>
                     {review.title && <div className="truncate text-xs text-zinc-500">{review.title}</div>}
@@ -74,7 +74,7 @@ export default function ReviewsSlider({ reviews }: { reviews: SliderReview[] }) 
         </ul>
       </div>
 
-      <div className="mx-auto mt-6 flex max-w-6xl items-center justify-end gap-2.5 px-6">
+      <div className="mx-auto mt-3 flex max-w-6xl items-center justify-end gap-2.5 px-6">
         <button
           type="button"
           onClick={() => nudge(-1)}

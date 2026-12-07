@@ -322,7 +322,7 @@ export default function HeroSection({
       {/* ═══════════════════════════════════════════════════════════════════
           STAGE 4: PARTICIPANT EXPERIENCES (Salesforce Framed Trust Cards)
          ═══════════════════════════════════════════════════════════════════ */}
-      <div id="testimonials" className="relative mt-24">
+      <div id="testimonials" className="relative mt-16">
         <div className="mx-auto max-w-6xl px-6 text-center">
           <div className="text-xs font-semibold uppercase tracking-widest text-[#a8d5b5]">
             Testimonials

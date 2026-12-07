@@ -9,7 +9,10 @@ export default function RatingSummary({ summary, href = "#reviews" }: { summary:
     <div className="bg-white p-6 lg:rounded-b-2xl lg:p-7 lg:shadow-xl">
       <p className="text-xs font-semibold tracking-wider text-[#2e7d4f] uppercase">Student reviews</p>
       <div className="mt-2 flex items-center gap-3">
-        <span className="text-4xl font-bold tracking-tight text-[#0f1d3d]">{average.toFixed(1)}</span>
+        <span className="text-4xl font-bold tracking-tight text-[#0f1d3d]">
+          {average.toFixed(1)}
+          <span className="ml-1 text-sm font-medium text-[#4a5b75]">/ 5</span>
+        </span>
         <span>
           <Stars rating={average} size={18} />
           <span className="block text-xs text-[#4a5b75]">
