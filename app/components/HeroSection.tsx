@@ -1,6 +1,5 @@
 "use client";
 
-import { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -19,6 +18,7 @@ import {
 import { formatPrice, getCourseImage } from "@/lib/format";
 import type { Course } from "@/lib/types";
 import ReviewsSlider, { type SliderReview } from "./ReviewsSlider";
+import { marqueeTrack, useMarquee } from "./useMarquee";
 
 /* 1. Original Mission Pillars + Stats in Salesforce 5-Card Frosted Row */
 const VISION_PILLARS = [
@@ -87,19 +87,15 @@ export default function HeroSection({
   courses?: Course[];
   reviews?: SliderReview[];
 }) {
-  const [isPaused, setIsPaused] = useState(false);
-  const scrollerRef = useRef<HTMLDivElement>(null);
-
-  const marqueeCourses = courses.length > 0 ? [...courses, ...courses] : [];
-
-  const nudgeScroll = (dir: "left" | "right") => {
-    if (!scrollerRef.current) return;
-    setIsPaused(true);
-    scrollerRef.current.scrollBy({
-      left: dir === "left" ? -380 : 380,
-      behavior: "smooth",
-    });
-  };
+  // At least 8 cards per lap, so the row is always wider than the screen.
+  const { track: marqueeCourses, lapLength } = marqueeTrack(courses, 8);
+  const {
+    trackRef,
+    paused: isPaused,
+    togglePause,
+    nudge,
+    viewportProps,
+  } = useMarquee<HTMLDivElement>(lapLength, 40);
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-[#13261b] via-[#1f3b29] to-[#2d4a35] pb-40 text-white">
@@ -201,10 +197,10 @@ export default function HeroSection({
 
           {/* Full-bleed horizontal infinite track */}
           <div
-            ref={scrollerRef}
-            className="mt-10 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="mt-10 cursor-grab touch-pan-y select-none overflow-hidden pb-4 active:cursor-grabbing"
+            {...viewportProps}
           >
-            <div className={`animate-marquee gap-6 px-6 ${isPaused ? "paused" : ""}`}>
+            <div ref={trackRef} className="flex w-max gap-6 px-6 will-change-transform">
               {marqueeCourses.map((course, idx) => {
                 const isDummy = course.id.startsWith("dummy-");
                 const imageSrc = getCourseImage(course);
@@ -212,6 +208,9 @@ export default function HeroSection({
                 return (
                   <Link
                     key={`${course.id}-${idx}`}
+                    // Repeats are visual copies: keyboard and screen readers get each course once.
+                    aria-hidden={idx >= courses.length || undefined}
+                    tabIndex={idx >= courses.length ? -1 : undefined}
                     href={isDummy ? "/courses" : `/courses/${course.slug}`}
                     className="group flex w-[340px] shrink-0 flex-col justify-between rounded-2xl bg-white p-2.5 text-[#1a2b20] shadow-xl ring-1 ring-black/5 transition-transform duration-300 hover:-translate-y-1 sm:w-[370px]"
                   >
@@ -293,7 +292,7 @@ export default function HeroSection({
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => nudgeScroll("left")}
+                onClick={() => nudge(-1)}
                 aria-label="Scroll courses left"
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 text-white transition hover:bg-white/15"
               >
@@ -301,7 +300,7 @@ export default function HeroSection({
               </button>
               <button
                 type="button"
-                onClick={() => setIsPaused((p) => !p)}
+                onClick={togglePause}
                 aria-label={isPaused ? "Play auto-scroll" : "Pause auto-scroll"}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 text-white transition hover:bg-white/15"
               >
@@ -309,7 +308,7 @@ export default function HeroSection({
               </button>
               <button
                 type="button"
-                onClick={() => nudgeScroll("right")}
+                onClick={() => nudge(1)}
                 aria-label="Scroll courses right"
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 text-white transition hover:bg-white/15"
               >
