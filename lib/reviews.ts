@@ -33,7 +33,8 @@ export async function getHomepageReviews(limit = 20): Promise<Review[]> {
 
 export function summarize(reviews: Pick<Review, "rating">[]): RatingSummary {
   const counts: RatingSummary["counts"] = [0, 0, 0, 0, 0];
-  for (const r of reviews) counts[Math.min(5, Math.max(1, r.rating)) - 1]++;
+  // Half stars count towards the whole star below them (4.5 → the "4" bar).
+  for (const r of reviews) counts[Math.min(5, Math.max(1, Math.floor(r.rating))) - 1]++;
   const count = reviews.length;
   const average = count ? reviews.reduce((sum, r) => sum + r.rating, 0) / count : 0;
   return { average, count, counts };

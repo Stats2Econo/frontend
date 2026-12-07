@@ -9,11 +9,15 @@ import FormMessage from "@/app/components/ui/FormMessage";
 import { Toggle } from "../ui";
 
 const RATINGS = [
-  [5, "★★★★★  5 — Excellent"],
-  [4, "★★★★☆  4 — Very good"],
-  [3, "★★★☆☆  3 — Good"],
-  [2, "★★☆☆☆  2 — Fair"],
-  [1, "★☆☆☆☆  1 — Poor"],
+  [5, "★★★★★  5 out of 5"],
+  [4.5, "★★★★½  4.5 out of 5"],
+  [4, "★★★★☆  4 out of 5"],
+  [3.5, "★★★½☆  3.5 out of 5"],
+  [3, "★★★☆☆  3 out of 5"],
+  [2.5, "★★½☆☆  2.5 out of 5"],
+  [2, "★★☆☆☆  2 out of 5"],
+  [1.5, "★½☆☆☆  1.5 out of 5"],
+  [1, "★☆☆☆☆  1 out of 5"],
 ] as const;
 
 export default function ReviewForm({

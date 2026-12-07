@@ -8,6 +8,7 @@ types.setTypeParser(1082, (v) => v); // date → "YYYY-MM-DD"
 types.setTypeParser(1114, (v) => new Date(`${v}Z`).toISOString()); // timestamp
 types.setTypeParser(1184, (v) => new Date(v).toISOString()); // timestamptz
 types.setTypeParser(20, (v) => Number.parseInt(v, 10)); // int8 / count(*)
+types.setTypeParser(1700, (v) => Number.parseFloat(v)); // numeric (e.g. review ratings)
 
 export const isDbConfigured = Boolean(process.env.DATABASE_URL);
 

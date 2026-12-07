@@ -275,7 +275,7 @@ export async function saveReview(_prev: FormState | undefined, fd: FormData): Pr
     reviewer_name: str(fd, "reviewer_name").slice(0, 120),
     reviewer_title: str(fd, "reviewer_title").slice(0, 200),
     avatar_url: nullable(fd, "avatar_url"),
-    rating: int(fd, "rating"),
+    rating: Number.parseFloat(str(fd, "rating")),
     body: str(fd, "body").slice(0, 4000),
     is_published: bool(fd, "is_published"),
     show_on_homepage: bool(fd, "show_on_homepage"),
@@ -284,7 +284,9 @@ export async function saveReview(_prev: FormState | undefined, fd: FormData): Pr
 
   if (!review.reviewer_name) return { error: "Reviewer name is required." };
   if (!review.body) return { error: "Review text is required." };
-  if (review.rating < 1 || review.rating > 5) return { error: "Choose a rating from 1 to 5 stars." };
+  if (!(review.rating >= 1 && review.rating <= 5) || !Number.isInteger(review.rating * 2)) {
+    return { error: "Choose a rating from 1 to 5 stars (half stars allowed)." };
+  }
   if (review.avatar_url && !/^(https:\/\/|\/)/.test(review.avatar_url)) {
     return { error: "Photo must be an https:// link or a path like /testimonials/name.jpg." };
   }

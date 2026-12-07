@@ -6,7 +6,7 @@ import Stars from "./Stars";
 export default function ReviewCard({ review }: { review: Review }) {
   return (
     <figure className="flex h-full flex-col rounded-xl border border-[#c9d3e0] bg-white p-5">
-      <Stars rating={review.rating} size={15} />
+      <Stars rating={review.rating} size={15} showValue valueClassName="text-[#4a5b75]" />
       <blockquote className="mt-3 flex-1 whitespace-pre-line text-sm leading-relaxed text-[#0f1d3d]">
         {review.body}
       </blockquote>

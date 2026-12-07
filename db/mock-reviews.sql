@@ -14,13 +14,13 @@ with samples (n, reviewer_name, reviewer_title, rating, body) as (
   values
     (1, 'Ananya Sharma', 'PhD Scholar, Economics', 5,
      'The course explained the theory behind every method before we touched the software. For the first time I understood why a test works, not just which command to type.'),
-    (2, 'Rahul Verma', 'Assistant Professor, Commerce', 5,
+    (2, 'Rahul Verma', 'Assistant Professor, Commerce', 4.5,
      'Very well structured. The practical sessions with real datasets and the individual help with errors made a huge difference. I now use these methods in my own research.'),
     (3, 'Fatima Khan', 'M.A. Economics student', 4,
      'Clear explanations and a lot of patience with questions. Some sessions were fast for a beginner, but the recordings and notes helped me catch up.'),
     (4, 'Arjun Mehta', 'Research Analyst', 5,
      'Practical, rigorous and affordable. The focus on interpreting results, not just running them, is exactly what most courses miss.'),
-    (5, 'Priya Nair', 'Doctoral researcher, Public Policy', 4,
+    (5, 'Priya Nair', 'Doctoral researcher, Public Policy', 4.5,
      'Great balance between theory and application. I would have liked one more session on reporting tables, but overall excellent value.')
 )
 insert into reviews (id, course_id, reviewer_name, reviewer_title, rating, body, show_on_homepage, sort_order)
@@ -37,5 +37,5 @@ insert into reviews (id, course_id, reviewer_name, reviewer_title, rating, body,
 values
   ('00000000-0000-4000-8000-0000000000a1', null, 'Dr. Meera Iyer', 'Faculty member, Central University', 5,
    'I have recommended Stats2Econo to my own students. The instructor is genuinely invested in making applied econometrics accessible and affordable.', true, 1),
-  ('00000000-0000-4000-8000-0000000000a2', null, 'Karan Singh', 'Data analyst, development sector', 5,
+  ('00000000-0000-4000-8000-0000000000a2', null, 'Karan Singh', 'Data analyst, development sector', 4.5,
    'The NSSO workshop saved me weeks of trial and error. Extraction, merging and weights finally make sense.', true, 2);

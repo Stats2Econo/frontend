@@ -27,7 +27,7 @@ export default function ReviewList({
         <li key={r.id} className={`flex flex-col gap-3 p-5 sm:flex-row sm:items-start ${r.id === editId ? "bg-brand-50/60" : ""}`}>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2 text-[11px]">
-              <Stars rating={r.rating} size={14} />
+              <Stars rating={r.rating} size={14} showValue />
               {showCourse &&
                 (r.courses ? (
                   <span className="badge bg-brand-50 text-brand">{r.courses.title}</span>
