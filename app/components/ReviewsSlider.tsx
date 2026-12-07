@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Pause, Play, Quote } from "lucide-react";
 import Avatar from "./ui/Avatar";
 import Stars from "./Stars";
+import { marqueeTrack, useMarquee } from "./useMarquee";
 
 export interface SliderReview {
   id: string;
@@ -15,40 +15,28 @@ export interface SliderReview {
   course: string | null;
 }
 
-/** Fewer cards than this would leave gaps in the loop, so short lists are repeated. */
-const MIN_CARDS = 6;
+/** Cards per lap, so the row is always wider than the screen (short lists are repeated). */
+const MIN_CARDS = 8;
 
 /**
- * Horizontally sliding reviews. Auto-scrolls in a loop (paused on hover, on keyboard
- * focus, with the pause button, and for people who prefer reduced motion).
+ * Horizontally sliding reviews: auto-scrolls in an endless loop, can be dragged or
+ * swiped, and has previous / pause / next buttons.
  */
 export default function ReviewsSlider({ reviews }: { reviews: SliderReview[] }) {
-  const [isPaused, setIsPaused] = useState(false);
-  const scrollerRef = useRef<HTMLDivElement>(null);
+  const { track, lapLength } = marqueeTrack(reviews, MIN_CARDS);
+  const { trackRef, paused, togglePause, nudge, viewportProps } = useMarquee<HTMLUListElement>(lapLength, 30);
 
   if (reviews.length === 0) return null;
-
-  // One "lap" has at least MIN_CARDS cards; the track holds two identical laps so the
-  // CSS animation (translateX 0 → -50%) loops seamlessly.
-  const lap: SliderReview[] = [];
-  while (lap.length < MIN_CARDS) lap.push(...reviews);
-  const track = [...lap, ...lap];
-
-  const nudge = (dir: "left" | "right") => {
-    setIsPaused(true);
-    scrollerRef.current?.scrollBy({ left: dir === "left" ? -380 : 380, behavior: "smooth" });
-  };
 
   return (
     <div>
       <div
-        ref={scrollerRef}
-        className="mt-10 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        onFocus={() => setIsPaused(true)}
+        className="mt-10 cursor-grab touch-pan-y select-none overflow-hidden pb-4 active:cursor-grabbing"
+        {...viewportProps}
       >
-        <ul className={`animate-marquee animate-marquee-slow gap-6 px-6 ${isPaused ? "paused" : ""}`}>
+        <ul ref={trackRef} className="flex w-max gap-6 px-6 will-change-transform">
           {track.map((review, idx) => {
-            // The second lap is a visual copy: hide it from screen readers and keyboard.
+            // Repeats are visual copies: screen readers get each review once.
             const isCopy = idx >= reviews.length;
             return (
               <li
@@ -89,7 +77,7 @@ export default function ReviewsSlider({ reviews }: { reviews: SliderReview[] }) 
       <div className="mx-auto mt-6 flex max-w-6xl items-center justify-end gap-2.5 px-6">
         <button
           type="button"
-          onClick={() => nudge("left")}
+          onClick={() => nudge(-1)}
           aria-label="Previous reviews"
           className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 text-white transition hover:bg-white/15"
         >
@@ -97,15 +85,15 @@ export default function ReviewsSlider({ reviews }: { reviews: SliderReview[] }) 
         </button>
         <button
           type="button"
-          onClick={() => setIsPaused((p) => !p)}
-          aria-label={isPaused ? "Play review slider" : "Pause review slider"}
+          onClick={togglePause}
+          aria-label={paused ? "Play review slider" : "Pause review slider"}
           className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 text-white transition hover:bg-white/15"
         >
-          {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+          {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
         </button>
         <button
           type="button"
-          onClick={() => nudge("right")}
+          onClick={() => nudge(1)}
           aria-label="Next reviews"
           className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 text-white transition hover:bg-white/15"
         >
