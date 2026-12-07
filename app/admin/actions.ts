@@ -4,9 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { pgErrorCode, query, queryOne } from "@/lib/db";
-import { removeFiles, removeFolder } from "@/lib/storage";
+import { removeFiles, removeFolder, removeFolderExcept } from "@/lib/storage";
 import { slugify } from "@/lib/format";
-import type { ContentType, FormState } from "@/lib/types";
+import { courseImageFolder } from "@/lib/courseImage";
+import type { ContentType, FormState, LectureTopic } from "@/lib/types";
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 const nullable = (fd: FormData, key: string) => str(fd, key) || null;
@@ -18,6 +19,32 @@ const int = (fd: FormData, key: string, fallback = 0) => {
   const n = Number.parseInt(str(fd, key), 10);
   return Number.isFinite(n) ? n : fallback;
 };
+
+/**
+ * The lecture programme editor posts JSON: [{ title, points: [] }, ...].
+ * Returns cleaned topics, or an error message.
+ */
+function lectureProgramme(fd: FormData): LectureTopic[] | string {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(str(fd, "syllabus") || "[]");
+  } catch {
+    return "The lecture programme could not be read. Please reload the page and try again.";
+  }
+  if (!Array.isArray(raw)) return "The lecture programme could not be read.";
+
+  const topics: LectureTopic[] = [];
+  for (const item of raw) {
+    const title = typeof item?.title === "string" ? item.title.trim() : "";
+    const points = Array.isArray(item?.points)
+      ? item.points.filter((p: unknown): p is string => typeof p === "string").map((p: string) => p.trim()).filter(Boolean)
+      : [];
+    if (!title && points.length === 0) continue; // blank row
+    if (!title) return "Every lecture programme point needs a title (sub-points alone are not enough).";
+    topics.push({ title, points });
+  }
+  return topics;
+}
 
 function dbError(error: unknown): FormState {
   if (pgErrorCode(error) === "23505") return { error: "That value is already in use (duplicate)." };
@@ -62,6 +89,9 @@ export async function saveCourse(_prev: FormState | undefined, fd: FormData): Pr
   const price = int(fd, "price_inr", -1);
   if (price < 0) return { error: "Price must be 0 or more." };
 
+  const syllabus = lectureProgramme(fd);
+  if (typeof syllabus === "string") return { error: syllabus };
+
   const course = {
     title,
     slug,
@@ -71,17 +101,18 @@ export async function saveCourse(_prev: FormState | undefined, fd: FormData): Pr
     mode: str(fd, "mode") || "Live Online",
     schedule: str(fd, "schedule"),
     duration: str(fd, "duration"),
+    language: str(fd, "language") || "English",
+    skill_level: str(fd, "skill_level"),
     start_date: nullable(fd, "start_date"),
     end_date: nullable(fd, "end_date"),
     price_inr: price,
-    syllabus: lines(fd, "syllabus"),
+    // pg would send a JS array as a Postgres array, so jsonb goes as a JSON string.
+    syllabus: JSON.stringify(syllabus),
     prerequisites: str(fd, "prerequisites"),
     assessment_short: str(fd, "assessment_short"),
     assessment: str(fd, "assessment"),
-    lead_bio: str(fd, "lead_bio"),
     key_outcomes: lines(fd, "key_outcomes"),
     desired_skills: lines(fd, "desired_skills"),
-    further_reading: lines(fd, "further_reading"),
     brochure_url: nullable(fd, "brochure_url"),
     is_published: bool(fd, "is_published"),
     is_featured: bool(fd, "is_featured"),
@@ -90,12 +121,22 @@ export async function saveCourse(_prev: FormState | undefined, fd: FormData): Pr
   };
 
   if (id) {
+    // Cover image: a path returned by the upload route for this course, or empty for the default.
+    const imageFolder = courseImageFolder(id);
+    const imagePath = nullable(fd, "image_path");
+    const fileName = imagePath?.startsWith(`${imageFolder}/`) ? imagePath.slice(imageFolder.length + 1) : "";
+    if (imagePath && (!fileName || fileName.includes("/") || fileName.startsWith("."))) {
+      return { error: "Invalid image." };
+    }
+
     try {
-      const { text, values } = updateSql("courses", id, course);
+      const { text, values } = updateSql("courses", id, { ...course, image_path: imagePath });
       await query(text, values);
     } catch (err) {
       return dbError(err);
     }
+    // Drop replaced or removed images, and uploads that were never saved.
+    await removeFolderExcept(imageFolder, imagePath);
     revalidateCourses(slug);
     revalidatePath(`/admin/courses/${id}`);
     return { ok: true, message: "Course saved." };

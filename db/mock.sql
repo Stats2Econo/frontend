@@ -18,13 +18,13 @@ values
     E'A gentle start for students who have never written code.\n\nWe work with real economic datasets from the first session and finish with a small reproducible project you can put on your CV.',
     'R', 'Live Online', 'Sat & Sun, 10:00 AM - 12:00 PM IST', '4 weeks (16 hours)',
     '2027-01-09', '2027-01-31', 2999,
-    array[
+    lecture_topics(array[
       'Installing R and RStudio, projects, and scripts',
       'Vectors, data frames, and importing CSV/Excel data',
       'Data wrangling with dplyr and tidyr',
       'Charts with ggplot2',
       'Summary statistics and a first regression'
-    ],
+    ]),
     true, true, true, 101
   ),
   (
@@ -34,13 +34,18 @@ values
     E'For researchers who know OLS and want to work with longitudinal data.\n\nEach week ends with replicating a table from a published paper.',
     'STATA', 'Live Online', 'Mon, Wed, Fri, 7:00 PM - 8:30 PM IST', '6 weeks (27 hours)',
     '2027-02-01', '2027-03-12', 5499,
-    array[
-      'Panel structure, xtset, and reshaping data',
-      'Fixed effects, random effects, and the Hausman test',
-      'Clustered and Driscoll-Kraay standard errors',
-      'Difference-in-differences and event studies',
-      'Dynamic panels: Arellano-Bond and system GMM'
-    ],
+    -- Lecture programme with sub-points.
+    '[
+      {"title": "Panel structure, xtset, and reshaping data",
+       "points": ["Long vs wide formats", "reshape long / reshape wide", "Balanced and unbalanced panels"]},
+      {"title": "Fixed effects, random effects, and the Hausman test",
+       "points": ["Within and between variation", "xtreg, fe vs xtreg, re", "Interpreting the Hausman test"]},
+      {"title": "Clustered and Driscoll-Kraay standard errors", "points": []},
+      {"title": "Difference-in-differences and event studies",
+       "points": ["Parallel trends", "Two-way fixed effects", "Plotting event-study coefficients"]},
+      {"title": "Dynamic panels: Arellano-Bond and system GMM",
+       "points": ["Nickell bias", "xtabond2 syntax", "Sargan/Hansen and AR(2) tests"]}
+    ]'::jsonb,
     true, false, true, 102
   ),
   (
@@ -50,13 +55,13 @@ values
     E'A practical course for analysts moving from spreadsheets or STATA to Python.',
     'Python', 'Live Online', 'Tue & Thu, 8:00 PM - 9:30 PM IST', '5 weeks (15 hours)',
     '2027-01-12', '2027-02-11', 3999,
-    array[
+    lecture_topics(array[
       'Jupyter notebooks and Python basics',
       'pandas: indexing, grouping, merging',
       'Cleaning messy survey data',
       'Plotting with matplotlib and seaborn',
       'Regression with statsmodels'
-    ],
+    ]),
     true, false, false, 103
   ),
   (
@@ -66,12 +71,12 @@ values
     E'Open to all registered students at no cost.',
     'None', 'Live Online', 'Sunday, 11:00 AM - 1:00 PM IST', '1 day (2 hours)',
     '2026-12-13', '2026-12-13', 0,
-    array[
+    lecture_topics(array[
       'From topic to research question',
       'Finding and evaluating data sources',
       'Structuring an empirical paper',
       'Common mistakes reviewers flag'
-    ],
+    ]),
     true, false, true, 104
   ),
   (
@@ -81,13 +86,13 @@ values
     E'Draft course: not visible to students yet.',
     'R', 'Live Online', 'TBA', '8 weeks',
     null, null, 7999,
-    array[
+    lecture_topics(array[
       'Prediction vs. causal inference',
       'Lasso, ridge, and elastic net',
       'Trees, random forests, and boosting',
       'Double/debiased machine learning',
       'Causal forests and heterogeneous effects'
-    ],
+    ]),
     false, false, false, 105
   ),
   (
@@ -97,11 +102,11 @@ values
     E'This batch has finished. Recordings are available to enrolled students.',
     'Excel', 'Recorded', '', '3 weeks',
     '2026-06-01', '2026-06-21', 1499,
-    array[
+    lecture_topics(array[
       'Formulas, references, and named ranges',
       'Pivot tables and lookups',
       'Charts for reports and presentations'
-    ],
+    ]),
     true, false, false, 106
   )
 on conflict (slug) do nothing;

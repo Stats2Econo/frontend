@@ -2,8 +2,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getProfile } from "@/lib/auth";
 import { queryOne } from "@/lib/db";
 import { MAX_FILE_BYTES, saveFile } from "@/lib/storage";
+import { COURSE_IMAGE_TYPES, MAX_IMAGE_BYTES, courseImageFolder } from "@/lib/courseImage";
 
-/** Admin upload of a course file. Body: multipart form with `courseId` and `file`. */
+/**
+ * Admin upload of a course file. Body: multipart form with `courseId` and `file`.
+ * With `kind=image` the file is a course cover image: it must be JPG/PNG/WebP/AVIF
+ * and is stored in the course's cover folder.
+ */
 export async function POST(request: NextRequest) {
   const profile = await getProfile();
   if (profile?.role !== "admin") {
@@ -16,7 +21,16 @@ export async function POST(request: NextRequest) {
   if (typeof courseId !== "string" || !(file instanceof File)) {
     return NextResponse.json({ error: "Invalid upload." }, { status: 400 });
   }
-  if (file.size > MAX_FILE_BYTES) {
+  const isImage = form?.get("kind") === "image";
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  if (isImage) {
+    if (!(ext in COURSE_IMAGE_TYPES)) {
+      return NextResponse.json({ error: "Use a JPG, PNG, WebP or AVIF image." }, { status: 400 });
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      return NextResponse.json({ error: "Image is larger than 5 MB." }, { status: 413 });
+    }
+  } else if (file.size > MAX_FILE_BYTES) {
     return NextResponse.json({ error: "File is larger than 50 MB." }, { status: 413 });
   }
 
@@ -24,7 +38,8 @@ export async function POST(request: NextRequest) {
   if (!course) return NextResponse.json({ error: "Course not found." }, { status: 404 });
 
   const safeName = file.name.replace(/[^\w.\-]+/g, "_").slice(0, 150) || "file";
-  const path = `${course.id}/${Date.now()}-${safeName}`;
+  const folder = isImage ? courseImageFolder(course.id) : course.id;
+  const path = `${folder}/${Date.now()}-${safeName}`;
 
   try {
     await saveFile(path, Buffer.from(await file.arrayBuffer()));

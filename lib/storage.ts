@@ -1,5 +1,5 @@
 import "server-only";
-import { mkdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { createReadStream } from "node:fs";
 import path from "node:path";
 import { Readable } from "node:stream";
@@ -30,6 +30,12 @@ export async function removeFiles(objectPaths: string[]) {
 /** Removes a course's whole folder. */
 export async function removeFolder(folder: string) {
   await rm(/* turbopackIgnore: true */ resolve(folder), { recursive: true, force: true });
+}
+
+/** Deletes every file in a folder except `keep` (an object path, or null to empty the folder). */
+export async function removeFolderExcept(folder: string, keep: string | null) {
+  const names = await readdir(/* turbopackIgnore: true */ resolve(folder)).catch(() => [] as string[]);
+  await removeFiles(names.map((name) => `${folder}/${name}`).filter((p) => p !== keep));
 }
 
 /** Opens a stored file for streaming, or null if it does not exist. */

@@ -4,10 +4,12 @@ const EMPTY_DETAILS = {
   prerequisites: "",
   assessment_short: "",
   assessment: "",
-  lead_bio: "",
+  language: "English",
+  skill_level: "",
   key_outcomes: [],
   desired_skills: [],
   further_reading: [],
+  image_path: null,
 } satisfies Partial<Course>;
 
 /**

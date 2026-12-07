@@ -25,6 +25,12 @@ export interface Profile {
   updated_at: string;
 }
 
+/** One entry of a course's lecture programme, with optional sub-points. */
+export interface LectureTopic {
+  title: string;
+  points: string[];
+}
+
 export interface Course {
   id: string;
   slug: string;
@@ -35,18 +41,23 @@ export interface Course {
   mode: string;
   schedule: string;
   duration: string;
+  language: string;
+  /** Beginner, Intermediate, Advanced, All levels; empty hides it. */
+  skill_level: string;
   start_date: string | null;
   end_date: string | null;
   price_inr: number;
-  syllabus: string[];
+  /** Lecture programme. */
+  syllabus: LectureTopic[];
   prerequisites: string;
   assessment_short: string;
   assessment: string;
-  lead_bio: string;
   key_outcomes: string[];
   desired_skills: string[];
   further_reading: string[];
   brochure_url: string | null;
+  /** Uploaded cover image (storage path), or null for the default illustration. */
+  image_path: string | null;
   is_published: boolean;
   is_featured: boolean;
   enrollment_open: boolean;

@@ -67,6 +67,8 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
     { label: "Format", value: course.mode },
     { label: "Software", value: course.software },
     { label: "Duration", value: course.duration },
+    { label: "Language", value: course.language },
+    { label: "Skill level", value: course.skill_level },
     { label: "Schedule", value: course.schedule, wide: true },
     { label: "Batch dates", value: batchDates, wide: true },
   ].filter((f) => f.value);
@@ -156,35 +158,6 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
             </div>
           </section>
 
-          <Divider />
-
-          <section className="space-y-4">
-            <SectionHeading>Module lead</SectionHeading>
-            <div className="flex items-start gap-5">
-              {/* Initials placeholder until a real instructor photo is available. */}
-              <div
-                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-lg font-bold text-white"
-                style={{ backgroundColor: NAVY }}
-                aria-hidden
-              >
-                MA
-              </div>
-              <div className="space-y-1">
-                <p className="font-semibold" style={{ color: NAVY }}>
-                  Dr. Mohamad Aslam
-                </p>
-                <p className="text-sm" style={{ color: MUTED }}>
-                  Lead instructor, {course.software || "Stats2Econo"} programme
-                </p>
-                {course.lead_bio && (
-                  <p className="whitespace-pre-line pt-2 text-sm leading-relaxed" style={{ color: NAVY }}>
-                    {course.lead_bio}
-                  </p>
-                )}
-              </div>
-            </div>
-          </section>
-
           {(course.key_outcomes.length > 0 || course.desired_skills.length > 0) && (
             <>
               <Divider />
@@ -219,11 +192,21 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                         aria-hidden
                       />
                       <p className="text-xs font-semibold tracking-wider" style={{ color: GREEN }}>
-                        WK {String(i + 1).padStart(2, "0")}
+                        {String(i + 1).padStart(2, "0")}
                       </p>
                       <p className="mt-1 text-base font-semibold" style={{ color: NAVY }}>
-                        {item}
+                        {item.title}
                       </p>
+                      {item.points.length > 0 && (
+                        <ul className="mt-3 space-y-2 text-sm leading-relaxed" style={{ color: MUTED }}>
+                          {item.points.map((point, j) => (
+                            <li key={j} className="flex gap-3">
+                              <span className="mt-[9px] h-px w-3 shrink-0" style={{ backgroundColor: GREEN }} aria-hidden />
+                              {point}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </li>
                   ))}
                 </ol>
@@ -231,28 +214,14 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
             </>
           )}
 
-          {(course.assessment || course.further_reading.length > 0) && (
+          {course.assessment && (
             <>
               <Divider />
-              <section className="grid gap-10 sm:grid-cols-2">
-                {course.assessment && (
-                  <div className="space-y-3">
-                    <SectionHeading>Assessment</SectionHeading>
-                    <p className="whitespace-pre-line text-sm leading-relaxed" style={{ color: NAVY }}>
-                      {course.assessment}
-                    </p>
-                  </div>
-                )}
-                {course.further_reading.length > 0 && (
-                  <div className="space-y-3">
-                    <SectionHeading>Further reading</SectionHeading>
-                    <ul className="space-y-2.5 text-sm italic leading-relaxed" style={{ color: MUTED }}>
-                      {course.further_reading.map((item, i) => (
-                        <li key={i}>• {item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+              <section className="space-y-3">
+                <SectionHeading>Assessment</SectionHeading>
+                <p className="whitespace-pre-line text-sm leading-relaxed" style={{ color: NAVY }}>
+                  {course.assessment}
+                </p>
               </section>
             </>
           )}

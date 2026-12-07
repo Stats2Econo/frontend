@@ -7,6 +7,8 @@ import type { Course } from "@/lib/types";
 import SubmitButton from "@/app/components/ui/SubmitButton";
 import FormMessage from "@/app/components/ui/FormMessage";
 import { Toggle } from "../ui";
+import CourseImageField from "./CourseImageField";
+import LectureProgrammeEditor from "./LectureProgrammeEditor";
 
 export default function CourseForm({ course }: { course?: Course }) {
   const [state, action] = useActionState(saveCourse, undefined);
@@ -63,11 +65,27 @@ export default function CourseForm({ course }: { course?: Course }) {
             <span className="label">Course overview</span>
             <textarea name="overview" rows={6} defaultValue={course?.overview} className="input" placeholder="Detailed description shown on the course page" />
           </label>
-          <label className="block sm:col-span-2">
-            <span className="label">What students will learn</span>
-            <textarea name="syllabus" rows={6} defaultValue={course?.syllabus.join("\n")} className="input font-mono text-xs" placeholder="One topic per line" />
-          </label>
         </div>
+      </div>
+
+      <div className="card space-y-5 p-6">
+        <div>
+          <h2 className="text-sm font-semibold text-ink">Course image</h2>
+          <p className="mt-1 text-xs text-zinc-500">Shown on course cards, the homepage and the course page.</p>
+        </div>
+        {course ? (
+          <CourseImageField course={course} />
+        ) : (
+          <p className="text-xs text-zinc-500">You can upload an image after creating the course. Until then the default illustration is used.</p>
+        )}
+      </div>
+
+      <div className="card space-y-5 p-6">
+        <div>
+          <h2 className="text-sm font-semibold text-ink">Lecture programme</h2>
+          <p className="mt-1 text-xs text-zinc-500">One point per week or module, each with optional sub-points. Hidden on the course page when empty.</p>
+        </div>
+        <LectureProgrammeEditor initial={course?.syllabus ?? []} />
       </div>
 
       <div className="card space-y-5 p-6">
@@ -79,10 +97,6 @@ export default function CourseForm({ course }: { course?: Course }) {
           <label className="block sm:col-span-2">
             <span className="label">Prerequisites</span>
             <textarea name="prerequisites" rows={3} defaultValue={course?.prerequisites} className="input" placeholder="What students should know before joining" />
-          </label>
-          <label className="block sm:col-span-2">
-            <span className="label">Module lead bio</span>
-            <textarea name="lead_bio" rows={4} defaultValue={course?.lead_bio} className="input" placeholder="Academic background, teaching experience, research interests" />
           </label>
           <label className="block">
             <span className="label">Key outcomes</span>
@@ -100,10 +114,6 @@ export default function CourseForm({ course }: { course?: Course }) {
           <label className="block sm:col-span-2">
             <span className="label">Assessment</span>
             <textarea name="assessment" rows={3} defaultValue={course?.assessment} className="input" placeholder="How students are assessed" />
-          </label>
-          <label className="block sm:col-span-2">
-            <span className="label">Further reading</span>
-            <textarea name="further_reading" rows={4} defaultValue={course?.further_reading.join("\n")} className="input" placeholder="One reference per line" />
           </label>
         </div>
       </div>
@@ -126,6 +136,20 @@ export default function CourseForm({ course }: { course?: Course }) {
           <label className="block">
             <span className="label">Duration</span>
             <input name="duration" defaultValue={course?.duration} placeholder="16 weeks" className="input" />
+          </label>
+          <label className="block">
+            <span className="label">Language</span>
+            <input name="language" defaultValue={course?.language ?? "English"} placeholder="English" className="input" />
+          </label>
+          <label className="block">
+            <span className="label">Skill level</span>
+            <select name="skill_level" defaultValue={course?.skill_level ?? ""} className="input">
+              <option value="">Not shown</option>
+              <option>Beginner</option>
+              <option>Intermediate</option>
+              <option>Advanced</option>
+              <option>All levels</option>
+            </select>
           </label>
           <label className="block">
             <span className="label">Start date</span>

@@ -45,4 +45,5 @@ next-env.d.ts
 .vscode
 notes.md
 
-SETUP.md/storage
+SETUP.md
+/storage
