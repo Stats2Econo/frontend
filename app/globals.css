@@ -118,3 +118,16 @@ h3 {
 .animate-marquee.paused {
   animation-play-state: paused;
 }
+
+/* Reviews take longer to read than course cards. */
+.animate-marquee-slow {
+  animation-duration: 80s;
+}
+
+/* No auto-scrolling for people who ask their system for reduced motion;
+   the sliders can still be moved with their arrow buttons. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}
