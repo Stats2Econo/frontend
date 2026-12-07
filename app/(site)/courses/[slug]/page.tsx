@@ -8,7 +8,6 @@ import { getProfile } from "@/lib/auth";
 import { formatDate, formatPrice, getCourseImage } from "@/lib/format";
 import { getCourseReviews, summarize } from "@/lib/reviews";
 import ReviewCard from "@/app/components/ReviewCard";
-import RatingSummary from "@/app/components/RatingSummary";
 import Stars from "@/app/components/Stars";
 import EnrollButton from "./EnrollButton";
 
@@ -259,16 +258,10 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
         {/* Payment slip. Desktop: sticky, starts right under the arch and stays locked until the grid (content) ends at the footer. Mobile: full width after the content, just above the footer. */}
         <aside
           id="payment-slip"
-          className={`-mx-6 lg:sticky lg:top-20 lg:-mt-4 lg:mx-0 lg:self-start ${
-            hasReviews
-              ? "lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto lg:pb-6 lg:[scrollbar-width:thin]"
-              : "lg:h-[calc(100dvh-5rem)]"
-          }`}
+          className="-mx-6 lg:sticky lg:top-20 lg:-mt-4 lg:mx-0 lg:h-[calc(100dvh-5rem)] lg:self-start"
         >
           <div
-            className={`flex flex-col rounded-none p-6 text-white shadow-none lg:rounded-t-2xl lg:p-7 lg:shadow-xl ${
-              hasReviews ? "" : "h-full overflow-y-auto lg:rounded-b-none"
-            }`}
+            className="flex h-full flex-col overflow-y-auto rounded-none p-6 text-white shadow-none lg:rounded-t-2xl lg:rounded-b-none lg:p-7 lg:shadow-xl"
             style={{ backgroundColor: NAVY }}
           >
             <div className="flex items-start justify-between gap-4">
@@ -343,9 +336,6 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
               </span>
             </p>
           </div>
-
-          {/* Reviews summary sits directly below the payment slip. */}
-          {hasReviews && <RatingSummary summary={rating} />}
         </aside>
       </div>
     </div>
