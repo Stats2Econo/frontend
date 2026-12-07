@@ -3,6 +3,7 @@
 //   node scripts/db.mjs migrate   → applies db/migrations/*.sql that have not run yet
 //   node scripts/db.mjs seed      → runs db/seed.sql
 //   node scripts/db.mjs mock      → runs db/mock.sql (fake courses for development)
+//   node scripts/db.mjs mock-reviews → runs db/mock-reviews.sql (sample reviews for every course)
 //
 // Reads DATABASE_URL from the environment, or from .env.local / .env.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
@@ -57,18 +58,19 @@ try {
   } else if (command === "seed") {
     await client.query(readFileSync(join(root, "db", "seed.sql"), "utf8"));
     console.log("Seed data inserted.");
-  } else if (command === "mock") {
+  } else if (command === "mock" || command === "mock-reviews") {
+    const file = command === "mock" ? "mock.sql" : "mock-reviews.sql";
     await client.query("begin");
     try {
-      await client.query(readFileSync(join(root, "db", "mock.sql"), "utf8"));
+      await client.query(readFileSync(join(root, "db", file), "utf8"));
       await client.query("commit");
     } catch (err) {
       await client.query("rollback");
       throw err;
     }
-    console.log("Mock data inserted.");
+    console.log(command === "mock" ? "Mock data inserted." : "Sample reviews inserted.");
   } else {
-    console.error("Usage: node scripts/db.mjs <migrate|seed|mock>");
+    console.error("Usage: node scripts/db.mjs <migrate|seed|mock|mock-reviews>");
     process.exitCode = 1;
   }
 } catch (err) {

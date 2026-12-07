@@ -6,6 +6,10 @@ import { ArrowLeft, ArrowDown, ShieldCheck } from "lucide-react";
 import { getCourseBySlug, isUserEnrolled } from "@/lib/courses";
 import { getProfile } from "@/lib/auth";
 import { formatDate, formatPrice, getCourseImage } from "@/lib/format";
+import { getCourseReviews, summarize } from "@/lib/reviews";
+import ReviewCard from "@/app/components/ReviewCard";
+import RatingSummary from "@/app/components/RatingSummary";
+import Stars from "@/app/components/Stars";
 import EnrollButton from "./EnrollButton";
 
 /* Palette: green hero with arch, navy payment slip, green call-to-action, light blue-grey page. */
@@ -54,8 +58,10 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
   const course = await getCourseBySlug(slug);
   if (!course || !course.is_published) notFound();
 
-  const profile = await getProfile();
+  const [profile, reviews] = await Promise.all([getProfile(), getCourseReviews(course.id)]);
   const enrolled = profile ? await isUserEnrolled(profile.id, course.id) : false;
+  const rating = summarize(reviews);
+  const hasReviews = reviews.length > 0;
   const imageSrc = getCourseImage(course);
 
   const batchDates = course.start_date
@@ -225,12 +231,44 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
               </section>
             </>
           )}
+
+          {hasReviews && (
+            <>
+              <Divider />
+              <section id="reviews" className="scroll-mt-24 space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <SectionHeading>Student reviews</SectionHeading>
+                  <p className="flex items-center gap-2 text-sm" style={{ color: MUTED }}>
+                    <Stars rating={rating.average} size={16} />
+                    <span className="font-semibold" style={{ color: NAVY }}>{rating.average.toFixed(1)}</span>
+                    out of 5 · {rating.count} review{rating.count === 1 ? "" : "s"}
+                  </p>
+                </div>
+                <ul className="grid gap-5 sm:grid-cols-2">
+                  {reviews.map((review) => (
+                    <li key={review.id}>
+                      <ReviewCard review={review} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </>
+          )}
         </div>
 
         {/* Payment slip. Desktop: sticky, starts right under the arch and stays locked until the grid (content) ends at the footer. Mobile: full width after the content, just above the footer. */}
-        <aside id="payment-slip" className="-mx-6 lg:sticky lg:top-20 lg:-mt-4 lg:mx-0 lg:h-[calc(100dvh-5rem)] lg:self-start">
+        <aside
+          id="payment-slip"
+          className={`-mx-6 lg:sticky lg:top-20 lg:-mt-4 lg:mx-0 lg:self-start ${
+            hasReviews
+              ? "lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto lg:pb-6 lg:[scrollbar-width:thin]"
+              : "lg:h-[calc(100dvh-5rem)]"
+          }`}
+        >
           <div
-            className="flex h-full flex-col overflow-y-auto rounded-none p-6 text-white shadow-none lg:rounded-t-2xl lg:rounded-b-none lg:p-7 lg:shadow-xl"
+            className={`flex flex-col rounded-none p-6 text-white shadow-none lg:rounded-t-2xl lg:p-7 lg:shadow-xl ${
+              hasReviews ? "" : "h-full overflow-y-auto lg:rounded-b-none"
+            }`}
             style={{ backgroundColor: NAVY }}
           >
             <div className="flex items-start justify-between gap-4">
@@ -305,6 +343,9 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
               </span>
             </p>
           </div>
+
+          {/* Reviews summary sits directly below the payment slip. */}
+          {hasReviews && <RatingSummary summary={rating} />}
         </aside>
       </div>
     </div>

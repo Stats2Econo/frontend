@@ -263,6 +263,56 @@ export async function deleteAnnouncement(fd: FormData) {
 }
 
 // ---------------------------------------------------------------------------
+// Reviews
+// ---------------------------------------------------------------------------
+export async function saveReview(_prev: FormState | undefined, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = str(fd, "id");
+  const returnTo = str(fd, "return_to") || "/admin/reviews";
+
+  const review = {
+    course_id: nullable(fd, "course_id"),
+    reviewer_name: str(fd, "reviewer_name").slice(0, 120),
+    reviewer_title: str(fd, "reviewer_title").slice(0, 200),
+    avatar_url: nullable(fd, "avatar_url"),
+    rating: int(fd, "rating"),
+    body: str(fd, "body").slice(0, 4000),
+    is_published: bool(fd, "is_published"),
+    show_on_homepage: bool(fd, "show_on_homepage"),
+    sort_order: int(fd, "sort_order"),
+  };
+
+  if (!review.reviewer_name) return { error: "Reviewer name is required." };
+  if (!review.body) return { error: "Review text is required." };
+  if (review.rating < 1 || review.rating > 5) return { error: "Choose a rating from 1 to 5 stars." };
+  if (review.avatar_url && !/^(https:\/\/|\/)/.test(review.avatar_url)) {
+    return { error: "Photo must be an https:// link or a path like /testimonials/name.jpg." };
+  }
+  if (!review.course_id && !review.show_on_homepage) {
+    return { error: "A general review (no course) is only shown on the homepage, so tick “Show on homepage”." };
+  }
+
+  try {
+    const { text, values } = id ? updateSql("reviews", id, review) : insertSql("reviews", review);
+    await query(text, values);
+  } catch (err) {
+    return dbError(err);
+  }
+
+  revalidatePath("/", "layout");
+  revalidatePath("/admin", "layout");
+  if (id) redirect(returnTo);
+  return { ok: true, message: "Review added." };
+}
+
+export async function deleteReview(fd: FormData) {
+  await requireAdmin();
+  await query("delete from reviews where id = $1", [str(fd, "id")]);
+  revalidatePath("/", "layout");
+  revalidatePath("/admin", "layout");
+}
+
+// ---------------------------------------------------------------------------
 // Enrollments & users
 // ---------------------------------------------------------------------------
 export async function enrollStudent(_prev: FormState | undefined, fd: FormData): Promise<FormState> {

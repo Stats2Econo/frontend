@@ -15,10 +15,10 @@ import {
   MonitorPlay,
   Pause,
   Play,
-  Quote,
 } from "lucide-react";
 import { formatPrice, getCourseImage } from "@/lib/format";
 import type { Course } from "@/lib/types";
+import ReviewsSlider, { type SliderReview } from "./ReviewsSlider";
 
 /* 1. Original Mission Pillars + Stats in Salesforce 5-Card Frosted Row */
 const VISION_PILLARS = [
@@ -80,7 +80,13 @@ const TRUST_STORIES = [
   },
 ];
 
-export default function HeroSection({ courses = [] }: { courses?: Course[] }) {
+export default function HeroSection({
+  courses = [],
+  reviews = [],
+}: {
+  courses?: Course[];
+  reviews?: SliderReview[];
+}) {
   const [isPaused, setIsPaused] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
@@ -317,8 +323,8 @@ export default function HeroSection({ courses = [] }: { courses?: Course[] }) {
       {/* ═══════════════════════════════════════════════════════════════════
           STAGE 4: PARTICIPANT EXPERIENCES (Salesforce Framed Trust Cards)
          ═══════════════════════════════════════════════════════════════════ */}
-      <div id="testimonials" className="relative mx-auto mt-24 max-w-6xl px-6">
-        <div className="text-center">
+      <div id="testimonials" className="relative mt-24">
+        <div className="mx-auto max-w-6xl px-6 text-center">
           <div className="text-xs font-semibold uppercase tracking-widest text-[#a8d5b5]">
             Testimonials
           </div>
@@ -330,55 +336,22 @@ export default function HeroSection({ courses = [] }: { courses?: Course[] }) {
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {TRUST_STORIES.map((story) => (
-            <div
-              key={story.name}
-              className="flex flex-col justify-between overflow-hidden rounded-2xl bg-white p-2.5 text-[#1a2b20] shadow-2xl"
-            >
-              <div className="relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-xl bg-zinc-900 p-5 text-white">
-                <Image
-                  src={story.photo}
-                  alt={story.name}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover opacity-35"
-                />
-                <div
-                  aria-hidden
-                  className="absolute inset-0 bg-gradient-to-t from-[#0f1f15] via-[#0f1f15]/75 to-transparent"
-                />
-
-                <div className="relative flex items-center justify-between">
-                  <Quote className="h-6 w-6 text-[#a8d5b5]" />
-                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-xs">
-                    {story.badge}
-                  </span>
-                </div>
-
-                <blockquote className="relative mt-4 text-xs leading-relaxed text-white/95 italic">
-                  &ldquo;{story.quote}&rdquo;
-                </blockquote>
-              </div>
-
-              <div className="flex items-center gap-3 px-3 py-3.5">
-                {story.avatar ? (
-                  <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-zinc-200">
-                    <Image src={story.avatar} alt={story.name} fill className="object-cover" />
-                  </div>
-                ) : (
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2d4a35] text-xs font-bold text-white">
-                    {story.badge.slice(0, 3)}
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-bold text-zinc-900">{story.name}</div>
-                  <div className="truncate text-[11px] text-zinc-500">{story.role}</div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+        {/* Reviews marked "Show on homepage" in the admin; the original testimonials until there are any. */}
+        <ReviewsSlider
+          reviews={
+            reviews.length > 0
+              ? reviews
+              : TRUST_STORIES.map((story) => ({
+                  id: story.name,
+                  body: story.quote,
+                  name: story.name,
+                  title: story.role,
+                  rating: null,
+                  avatar: story.avatar,
+                  course: null,
+                }))
+          }
+        />
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════

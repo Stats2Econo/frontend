@@ -135,3 +135,26 @@ export interface FormState {
   error?: string;
   message?: string;
 }
+
+export interface Review {
+  id: string;
+  course_id: string | null;
+  reviewer_name: string;
+  reviewer_title: string;
+  avatar_url: string | null;
+  rating: number;
+  body: string;
+  is_published: boolean;
+  show_on_homepage: boolean;
+  sort_order: number;
+  created_at: string;
+  /** Present when joined with the course. */
+  courses?: { title: string; slug: string } | null;
+}
+
+export interface RatingSummary {
+  average: number;
+  count: number;
+  /** counts[0] = number of 1-star reviews … counts[4] = 5-star. */
+  counts: [number, number, number, number, number];
+}
