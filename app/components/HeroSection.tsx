@@ -44,8 +44,8 @@ const VISION_PILLARS = [
   },
   {
     icon: GraduationCap,
-    title: "600+ Trained",
-    desc: "Over 10+ years of teaching students, doctoral scholars, and faculty across 65+ universities and 20+ countries.",
+    title: "800+ Trained",
+    desc: "Over 10+ years of teaching students, doctoral scholars, and faculty across 100+ universities and 20+ countries.",
   },
 ];
 
@@ -121,9 +121,9 @@ export default function HeroSection({
         </h1>
 
         <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg">
-          Hands-on training in Basic &amp; Advanced Econometrics, NSSO Unit-Level
-          Data extraction, Time Series Analysis, and applied modeling using{" "}
-          <strong className="font-semibold text-white">STATA</strong> and{" "}
+          Hands-on training in Basic &amp; Advanced Econometrics, NSSO
+          Unit-Level Data extraction, Time Series Analysis, and applied modeling
+          using <strong className="font-semibold text-white">STATA</strong> and{" "}
           <strong className="font-semibold text-white">R</strong>.
         </p>
 
@@ -161,7 +161,11 @@ export default function HeroSection({
 
         {/* Original Mission Paragraph */}
         <p className="mx-auto mt-10 max-w-3xl text-center text-sm leading-relaxed text-white/85 sm:text-base">
-          Stats2Econo was founded on the belief that research skills should be accessible to every student, at any level, from anywhere. Statistical and econometric analyses are essential for solving real-world challenges, including socio-economic, geographical, psychological, and environmental issues.
+          Stats2Econo was founded on the belief that research skills should be
+          accessible to every student, at any level, from anywhere. Statistical
+          and econometric analyses are essential for solving real-world
+          challenges, including socio-economic, geographical, psychological, and
+          environmental issues.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
@@ -200,7 +204,10 @@ export default function HeroSection({
             className="mt-10 cursor-grab touch-pan-y select-none overflow-hidden pb-4 active:cursor-grabbing"
             {...viewportProps}
           >
-            <div ref={trackRef} className="flex w-max gap-6 px-6 will-change-transform">
+            <div
+              ref={trackRef}
+              className="flex w-max gap-6 px-6 will-change-transform"
+            >
               {marqueeCourses.map((course, idx) => {
                 const isDummy = course.id.startsWith("dummy-");
                 const imageSrc = getCourseImage(course);
@@ -304,7 +311,11 @@ export default function HeroSection({
                 aria-label={isPaused ? "Play auto-scroll" : "Pause auto-scroll"}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 text-white transition hover:bg-white/15"
               >
-                {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                {isPaused ? (
+                  <Play className="h-4 w-4" />
+                ) : (
+                  <Pause className="h-4 w-4" />
+                )}
               </button>
               <button
                 type="button"
@@ -331,7 +342,8 @@ export default function HeroSection({
             Participant Experiences
           </h2>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-white/75">
-            More than 600 participants have taken our courses from various institutes and multiple nations.
+            More than 600 participants have taken our courses from various
+            institutes and multiple nations.
           </p>
         </div>
 

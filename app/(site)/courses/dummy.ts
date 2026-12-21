@@ -46,7 +46,7 @@ export const DUMMY_COURSES: Course[] = [
     slug: "#",
     title: "NSSO Unit-Level Data Extraction & Analysis",
     short_description:
-      "Master fixed-width text parsing, multiplier weighting, and publication-ready analysis of NSSO & PLFS micro-level datasets using STATA.",
+      "Master fixed-width text parsing, multiplier weighting, and publication-ready analysis of NSSO & IHDS micro-level datasets using STATA.",
     overview: "",
     software: "STATA",
     mode: "Live Online",

@@ -14,7 +14,8 @@ export default function TestimonialsSection() {
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-10"
         style={{
-          backgroundImage: "radial-gradient(rgba(168, 213, 181, 0.6) 1px, transparent 1px)",
+          backgroundImage:
+            "radial-gradient(rgba(168, 213, 181, 0.6) 1px, transparent 1px)",
           backgroundSize: "24px 24px",
         }}
       />
@@ -26,10 +27,11 @@ export default function TestimonialsSection() {
             Global Scholarly Community
           </span>
           <h2 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Trusted by Scholars Across 65+ Universities
+            Trusted by Scholars Across 100+ Universities
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-white/70 sm:text-base">
-            From IITs and Central Universities in India to researchers across Germany, USA, Canada, and the ILO.
+            From IITs and Central Universities in India to researchers across
+            Germany, USA, Canada, and the ILO.
           </p>
         </div>
 
@@ -53,13 +55,26 @@ export default function TestimonialsSection() {
             <div className="flex-1 text-center md:text-left">
               <Quote className="mx-auto h-9 w-9 text-[#a8d5b5]/40 md:mx-0" />
               <blockquote className="mt-3 text-base leading-relaxed text-white/90 italic sm:text-lg">
-                &ldquo;I joined the training program on &lsquo;Theoretical and Applied Statistics and Econometrics with STATA&rsquo; to have a nuanced understanding of working with STATA. The instructor took care that each student picks up in the diverse classroom, remaining punctual and patient with every query. Unlike courses that focus only on clicking buttons, this program is designed from scratch to teach the <strong className="font-semibold text-[#a8d5b5] not-italic">why and how</strong> of every statistical technique.&rdquo;
+                &ldquo;I joined the training program on &lsquo;Theoretical and
+                Applied Statistics and Econometrics with STATA&rsquo; to have a
+                nuanced understanding of working with STATA. The instructor took
+                care that each student picks up in the diverse classroom,
+                remaining punctual and patient with every query. Unlike courses
+                that focus only on clicking buttons, this program is designed
+                from scratch to teach the{" "}
+                <strong className="font-semibold text-[#a8d5b5] not-italic">
+                  why and how
+                </strong>{" "}
+                of every statistical technique.&rdquo;
               </blockquote>
 
               <div className="mt-6 border-t border-white/10 pt-4">
-                <div className="text-base font-bold text-white">Dr. Baishali Lahiri</div>
+                <div className="text-base font-bold text-white">
+                  Dr. Baishali Lahiri
+                </div>
                 <div className="mt-0.5 text-xs font-medium text-[#a8d5b5]">
-                  Consultant to International Labour Organization (ILO), New Delhi, India
+                  Consultant to International Labour Organization (ILO), New
+                  Delhi, India
                 </div>
               </div>
             </div>
@@ -75,7 +90,10 @@ export default function TestimonialsSection() {
                 NSSO Micro-Data Workshop
               </div>
               <p className="mt-4 text-sm leading-relaxed text-white/85 italic">
-                &ldquo;The NSSO data extraction workshop simplified what used to take weeks of tedious trial and error. Learning fixed-width text parsing and multiplier weighting gave our research team complete independence.&rdquo;
+                &ldquo;The NSSO data extraction workshop simplified what used to
+                take weeks of tedious trial and error. Learning fixed-width text
+                parsing and multiplier weighting gave our research team complete
+                independence.&rdquo;
               </p>
             </div>
             <div className="mt-6 border-t border-white/10 pt-4 text-xs font-semibold text-white">
@@ -90,7 +108,10 @@ export default function TestimonialsSection() {
                 Time Series &amp; Panel Econometrics
               </div>
               <p className="mt-4 text-sm leading-relaxed text-white/85 italic">
-                &ldquo;Dr. Aslam&apos;s lectures on Time Series and Panel Data Econometrics bridge the mathematical proofs with practical STATA do-files seamlessly. Highly recommended for researchers preparing empirical manuscripts.&rdquo;
+                &ldquo;Dr. Aslam&apos;s lectures on Time Series and Panel Data
+                Econometrics bridge the mathematical proofs with practical STATA
+                do-files seamlessly. Highly recommended for researchers
+                preparing empirical manuscripts.&rdquo;
               </p>
             </div>
             <div className="mt-6 border-t border-white/10 pt-4 text-xs font-semibold text-white">

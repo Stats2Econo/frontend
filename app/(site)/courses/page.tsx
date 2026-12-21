@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Code2, Database, GraduationCap, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Code2,
+  Database,
+  GraduationCap,
+  Sparkles,
+} from "lucide-react";
 import { getPublishedCourses } from "@/lib/courses";
 import { DUMMY_COURSES } from "./dummy";
 import CourseCard from "../../components/CourseCard";
@@ -8,10 +15,10 @@ import CourseCard from "../../components/CourseCard";
 export const metadata: Metadata = { title: "Courses" };
 
 const HIGHLIGHTS = [
-  { icon: GraduationCap, label: "600+ participants trained" },
+  { icon: GraduationCap, label: "800+ participants trained" },
   { icon: BookOpen, label: "10+ years teaching experience" },
   { icon: Code2, label: "IISER Mohali post-doctoral faculty" },
-  { icon: Database, label: "NSSO & PLFS micro-data expertise" },
+  { icon: Database, label: "NSSO & IHDS micro-data expertise" },
 ];
 
 export default async function CoursesPage() {
@@ -39,10 +46,15 @@ export default async function CoursesPage() {
           </h1>
 
           <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
-            Rigorous theory and hands-on practice in statistics, econometrics, and national survey micro-data using{" "}
+            Rigorous theory and hands-on practice in statistics, econometrics,
+            and national survey micro-data using{" "}
             <strong className="font-semibold text-white">STATA</strong> and{" "}
-            <strong className="font-semibold text-white">R</strong>, taught live by{" "}
-            <strong className="font-semibold text-white">Dr. Mohamad Aslam</strong>.
+            <strong className="font-semibold text-white">R</strong>, taught live
+            by{" "}
+            <strong className="font-semibold text-white">
+              Dr. Mohamad Aslam
+            </strong>
+            .
           </p>
 
           {/* 4 Frosted Glass Trust Pills */}
@@ -60,14 +72,21 @@ export default async function CoursesPage() {
         </div>
 
         {/* Convex curve into the #f4f7f4 course grid */}
-        <div aria-hidden className="absolute right-0 bottom-0 left-0" style={{ lineHeight: 0 }}>
+        <div
+          aria-hidden
+          className="absolute right-0 bottom-0 left-0"
+          style={{ lineHeight: 0 }}
+        >
           <svg
             viewBox="0 0 1440 80"
             xmlns="http://www.w3.org/2000/svg"
             preserveAspectRatio="none"
             style={{ display: "block", width: "100%", height: "80px" }}
           >
-            <path d="M0,80 L0,14 C360,76 1080,76 1440,14 L1440,80 Z" fill="#f4f7f4" />
+            <path
+              d="M0,80 L0,14 C360,76 1080,76 1440,14 L1440,80 Z"
+              fill="#f4f7f4"
+            />
           </svg>
         </div>
       </section>
@@ -77,7 +96,9 @@ export default async function CoursesPage() {
         <div className="mx-auto max-w-6xl px-6">
           {isDummy && (
             <div className="mb-8 rounded-xl border border-amber-200 bg-amber-50 px-5 py-3.5 text-sm text-amber-800 shadow-2xs">
-              <strong className="font-semibold">Preview mode:</strong> Showing sample curriculum. Live courses from Supabase will automatically replace these when published.
+              <strong className="font-semibold">Preview mode:</strong> Showing
+              sample curriculum. Live courses from Supabase will automatically
+              replace these when published.
             </div>
           )}
 
@@ -87,7 +108,11 @@ export default async function CoursesPage() {
                 Available Programs &amp; Workshops
               </h2>
               <p className="mt-0.5 text-xs text-zinc-600 sm:text-sm">
-                Showing <strong className="font-semibold text-zinc-900">{courses.length}</strong> published programs
+                Showing{" "}
+                <strong className="font-semibold text-zinc-900">
+                  {courses.length}
+                </strong>{" "}
+                published programs
               </p>
             </div>
           </div>
@@ -108,7 +133,9 @@ export default async function CoursesPage() {
               Not sure which course fits your research thesis?
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base">
-              Write to Dr. Mohamad Aslam directly — he will recommend the right starting point based on your quantitative background and empirical research goals.
+              Write to Dr. Mohamad Aslam directly — he will recommend the right
+              starting point based on your quantitative background and empirical
+              research goals.
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Link

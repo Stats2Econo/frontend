@@ -26,7 +26,10 @@ const pillars = [
 
 export default function MissionSection() {
   return (
-    <section id="mission" className="relative overflow-hidden border-b border-[#dce6df] bg-[#f2f6f3] py-20 md:py-28">
+    <section
+      id="mission"
+      className="relative overflow-hidden border-b border-[#dce6df] bg-[#f2f6f3] py-20 md:py-28"
+    >
       {/* Subtle decorative background glow */}
       <div
         aria-hidden
@@ -48,10 +51,15 @@ export default function MissionSection() {
 
           <div className="space-y-4 text-base leading-relaxed text-zinc-700 lg:col-span-6">
             <p>
-              Stats2Econo was founded on the belief that research skills should be accessible to every student, at any level, from anywhere. Statistical and econometric analyses are essential for solving real-world socio-economic, geographical, and policy challenges.
+              Stats2Econo was founded on the belief that research skills should
+              be accessible to every student, at any level, from anywhere.
+              Statistical and econometric analyses are essential for solving
+              real-world socio-economic, geographical, and policy challenges.
             </p>
             <p>
-              Every course is crafted from the ground up—moving methodically from mathematical foundations to live code execution on empirical micro-datasets.
+              Every course is crafted from the ground up—moving methodically
+              from mathematical foundations to live code execution on empirical
+              micro-datasets.
             </p>
           </div>
         </div>
@@ -71,15 +79,23 @@ export default function MissionSection() {
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#2d4a35] text-white shadow-sm transition-transform group-hover:scale-105">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <span className="font-mono text-2xl font-bold text-[#2d4a35]/15">{num}</span>
+                  <span className="font-mono text-2xl font-bold text-[#2d4a35]/15">
+                    {num}
+                  </span>
                 </div>
 
-                <h3 className="mt-6 text-lg font-bold text-[#1a2b20]">{title}</h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-zinc-600">{desc}</p>
+                <h3 className="mt-6 text-lg font-bold text-[#1a2b20]">
+                  {title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-zinc-600">
+                  {desc}
+                </p>
               </div>
 
               <div className="mt-6 border-t border-zinc-100 pt-4">
-                <span className="text-xs font-semibold text-[#2d4a35]">Core Methodology Pillar</span>
+                <span className="text-xs font-semibold text-[#2d4a35]">
+                  Core Methodology Pillar
+                </span>
               </div>
             </div>
           ))}
@@ -92,7 +108,8 @@ export default function MissionSection() {
               Since 2011 · Panjab University &amp; JNU Roots
             </div>
             <p className="mt-1 text-base font-semibold text-white sm:text-lg">
-              Discover how a small Chandigarh study group grew into 65+ universities across 20+ nations.
+              Discover how a small Chandigarh study group grew into 100+
+              universities across 20+ nations.
             </p>
           </div>
           <Link

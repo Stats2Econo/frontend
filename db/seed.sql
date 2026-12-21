@@ -7,7 +7,7 @@ values
   (
     'nsso-unit-level-data',
     'NSSO Unit-Level Data Utilization',
-    'Live course on the complete process of extracting and using unit-level micro-data of Indian National Sample Survey (NSSO) and PLFS surveys using STATA.',
+    'Live course on the complete process of extracting and using unit-level micro-data of Indian National Sample Survey (NSSO) and IHDS surveys using STATA.',
     'STATA',
     'Mon to Thu, 7:00 PM - 8:30 PM IST',
     0,
