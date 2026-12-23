@@ -25,19 +25,19 @@ export default function GallerySection() {
       src: "/gallery/akal-university.jpg",
     },
     {
-      id: "vishwakarma",
+      id: "vishwakarma-fdp",
       tag: "Pune, Maharashtra",
-      title: "Vishwakarma University Training Series",
+      title: "Vishwakarma University Faculty Development Programme",
       description:
-        "Special training series with Prof. Surajit Das, Centre for Economic Studies and Planning, School of Social Sciences.",
+        "Seven-day Faculty Development Programme on NSSO Unit Level Data Extraction Using STATA, 25–31 July 2022, with a Letter of Appreciation as Resource Person.",
       src: "/gallery/vishwakarma-university.jpg",
     },
     {
-      id: "workshop-session",
-      tag: "Live STATA Lab",
-      title: "Hands-on STATA Computer Lab",
+      id: "royal-thimphu",
+      tag: "Thimphu, Bhutan",
+      title: "Royal Thimphu College Training Programme",
       description:
-        "Scholars practicing live econometric data parsing, .do file writing, and diagnostic testing.",
+        "Three-month training programme for graduate students at Royal Thimphu College, Bhutan, February to April 2023.",
       src: "/gallery/workshop-session.jpg",
     },
     {
@@ -49,19 +49,19 @@ export default function GallerySection() {
       src: "/gallery/cohort-group.jpg",
     },
     {
-      id: "lecture-hall",
-      tag: "Campus Seminar",
-      title: "National Econometrics Seminar Lecture",
+      id: "isec",
+      tag: "Bengaluru, Karnataka",
+      title: "ISEC Certificate Course in Social Science Research",
       description:
-        "Interactive lecture on multiple regression, Gauss-Markov assumptions, and model specification.",
-      src: "/gallery/lecture-hall.jpg",
+        "Lectures on NSSO unit level data extraction and merging using STATA in the Certificate Course in Methods and Applications in Social Science Research, Institute for Social and Economic Change, 2–13 September 2024.",
+      src: "/journey/isec-bengaluru.jpg",
     },
     {
-      id: "stata-lab",
-      tag: "Doctoral Guidance",
-      title: "Interactive Methodology Forum",
+      id: "vishwakarma-summer-school",
+      tag: "Pune, Maharashtra",
+      title: "Vishwakarma University Summer School",
       description:
-        "One-on-one thesis guidance and empirical research consultation for doctoral scholars.",
+        "Three-week summer school on Statistical and Econometric Analysis Using STATA, 25 June – 15 July 2022, with a Letter of Appreciation as Resource Person.",
       src: "/gallery/stata-lab.jpg",
     },
   ];
@@ -80,7 +80,7 @@ export default function GallerySection() {
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-zinc-600">
-            Snapshots from our offline university workshops, campus seminars, and live computer lab sessions across India.
+            Snapshots from our offline university workshops, faculty development programmes and training programmes in India and abroad.
           </p>
         </div>
 
