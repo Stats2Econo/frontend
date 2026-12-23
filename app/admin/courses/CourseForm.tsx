@@ -57,6 +57,20 @@ export default function CourseForm({ course }: { course?: Course }) {
             <input name="price_inr" type="number" min={0} step={1} required defaultValue={course?.price_inr ?? 0} className="input" />
             <span className="mt-1 block text-xs text-zinc-500">Use 0 for a free course.</span>
           </label>
+          <label className="block">
+            <span className="label">Price (US$)</span>
+            <input
+              name="price_usd"
+              type="number"
+              min={0}
+              step={0.01}
+              defaultValue={course?.price_usd ?? ""}
+              className="input"
+            />
+            <span className="mt-1 block text-xs text-zinc-500">
+              Shown to visitors outside India. Leave blank to show the rupee price to everyone.
+            </span>
+          </label>
           <label className="block sm:col-span-2">
             <span className="label">Short description</span>
             <textarea name="short_description" rows={2} defaultValue={course?.short_description} className="input" placeholder="Shown on course cards" />

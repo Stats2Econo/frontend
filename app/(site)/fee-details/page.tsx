@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Info } from "lucide-react";
 import { getPublishedCourses } from "@/lib/courses";
-import { formatDate, formatPrice } from "@/lib/format";
+import { formatDate } from "@/lib/format";
+import Price from "@/app/components/Price";
 import type { Course } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
  * written from what the rest of the site already says.
  */
 const NOTES: React.ReactNode[] = [
-  "All fees are in Indian Rupees (INR). Stats2Econo covers the applicable taxes on behalf of participants, so the fee shown is the amount you pay.",
+  "Fees are shown in Indian Rupees (INR) for visitors in India and in US Dollars (USD) for everyone else. Stats2Econo covers the applicable taxes on behalf of participants, so the fee shown is the amount you pay.",
   "Fees are paid securely online through Razorpay (UPI, cards, net banking and wallets) from the course page. Your course unlocks in your dashboard as soon as the payment is confirmed.",
   "Free courses need no payment: sign in and click Enroll on the course page.",
   <>
@@ -92,7 +93,7 @@ export default async function FeeDetailsPage() {
                         {course.duration && <div className="text-xs text-zinc-500">{course.duration}</div>}
                       </td>
                       <td className="px-5 py-4 text-right text-base font-semibold whitespace-nowrap text-ink tabular-nums">
-                        {formatPrice(course.price_inr)}
+                        <Price inr={course.price_inr} usd={course.price_usd} />
                       </td>
                       <td className="px-5 py-4 text-right">
                         <Link href={`/courses/${course.slug}`} className="btn-secondary btn-sm whitespace-nowrap">
@@ -121,7 +122,7 @@ export default async function FeeDetailsPage() {
                       )}
                     </div>
                     <div className="text-right">
-                      <div className="text-lg font-semibold text-ink tabular-nums">{formatPrice(course.price_inr)}</div>
+                      <div className="text-lg font-semibold text-ink tabular-nums"><Price inr={course.price_inr} usd={course.price_usd} /></div>
                       <ArrowRight className="mt-2 ml-auto h-4 w-4 text-zinc-400" />
                     </div>
                   </Link>

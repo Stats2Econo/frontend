@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, Lock } from "lucide-react";
+import { useIsIndian } from "@/app/components/Price";
 
 interface RazorpaySuccess {
   razorpay_order_id: string;
@@ -55,6 +56,7 @@ export default function EnrollButton({
   buttonClassName?: string;
 }) {
   const router = useRouter();
+  const isIndian = useIsIndian();
   const [status, setStatus] = useState<"idle" | "working" | "verifying">("idle");
   const [error, setError] = useState<string | null>(null);
   const coursePath = `/courses/${slug}`;
@@ -93,7 +95,7 @@ export default function EnrollButton({
       const res = await fetch("/api/payments/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ courseId }),
+        body: JSON.stringify({ courseId, currency: isIndian ? "INR" : "USD" }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Could not start payment.");

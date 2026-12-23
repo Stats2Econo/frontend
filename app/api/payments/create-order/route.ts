@@ -15,13 +15,16 @@ export async function POST(request: NextRequest) {
 
   const body = await request.json().catch(() => null);
   const courseId = typeof body?.courseId === "string" ? body.courseId : null;
+  const wantsUsd = body?.currency === "USD";
   if (!courseId) {
     return NextResponse.json({ error: "Invalid course." }, { status: 400 });
   }
 
   // Price always comes from the database, never from the browser.
-  const course = await queryOne<Pick<Course, "id" | "title" | "price_inr" | "is_published" | "enrollment_open">>(
-    "select id, title, price_inr, is_published, enrollment_open from courses where id::text = $1",
+  const course = await queryOne<
+    Pick<Course, "id" | "title" | "price_inr" | "price_usd" | "is_published" | "enrollment_open">
+  >(
+    "select id, title, price_inr, price_usd, is_published, enrollment_open from courses where id::text = $1",
     [courseId],
   );
 
@@ -61,24 +64,29 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ enrolled: true });
   }
 
-  const amount = course.price_inr * 100;
+  // The browser only picks the currency; the amount always comes from the database.
+  // USD is used only when it was requested and the course has a USD price.
+  const currency: "INR" | "USD" = wantsUsd && course.price_usd != null ? "USD" : "INR";
+  const price = currency === "USD" ? (course.price_usd as number) : course.price_inr;
+  const amount = Math.round(price * 100);
   try {
     const order = await createRazorpayOrder({
       amount,
+      currency,
       receipt: `s2e_${Date.now()}`,
       notes: { user_id: profile.id, course_id: course.id, email: profile.email },
     });
 
     await query(
       `insert into payments (user_id, user_email, course_id, course_title, amount, currency, razorpay_order_id, status)
-       values ($1, $2, $3, $4, $5, 'INR', $6, 'created')`,
-      [profile.id, profile.email, course.id, course.title, amount, order.id],
+       values ($1, $2, $3, $4, $5, $6, $7, 'created')`,
+      [profile.id, profile.email, course.id, course.title, amount, currency, order.id],
     );
 
     return NextResponse.json({
       orderId: order.id,
       amount,
-      currency: "INR",
+      currency,
       keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
       prefill: {
         name: profile.full_name ?? "",

@@ -47,6 +47,8 @@ export interface Course {
   start_date: string | null;
   end_date: string | null;
   price_inr: number;
+  /** Price for visitors outside India, in US dollars; null means no USD price. */
+  price_usd: number | null;
   /** Lecture programme. */
   syllabus: LectureTopic[];
   prerequisites: string;

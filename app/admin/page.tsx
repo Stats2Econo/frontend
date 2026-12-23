@@ -24,7 +24,8 @@ export default async function AdminOverviewPage() {
         (select count(*) from courses where is_published)                as courses,
         (select count(*) from contact_messages where not is_read)        as unread,
         (select count(*) from payments where status = 'paid')            as paid_count,
-        (select coalesce(sum(amount), 0)::int8 from payments where status = 'paid') as revenue`),
+        -- Never add INR and USD together: revenue counts INR payments only.
+        (select coalesce(sum(amount), 0)::int8 from payments where status = 'paid' and currency = 'INR') as revenue`),
     query<Payment>("select * from payments order by created_at desc limit 6"),
     query<Profile>("select * from profiles order by created_at desc limit 6"),
   ]);
@@ -36,7 +37,7 @@ export default async function AdminOverviewPage() {
   const stats = [
     { label: "Registered users", value: c.users, sub: `${c.completed} completed profiles`, icon: Users, href: "/admin/users" },
     { label: "Active enrollments", value: c.enrollments, sub: "across all courses", icon: UserCheck, href: "/admin/users" },
-    { label: "Revenue", value: formatPaise(c.revenue), sub: `${c.paid_count} successful payments`, icon: IndianRupee, href: "/admin/payments" },
+    { label: "Revenue (INR only)", value: formatPaise(c.revenue), sub: `${c.paid_count} successful payments`, icon: IndianRupee, href: "/admin/payments" },
     { label: "Published courses", value: c.courses, sub: `${c.unread} unread messages`, icon: BookOpen, href: "/admin/courses" },
   ];
 
@@ -79,7 +80,7 @@ export default async function AdminOverviewPage() {
                   <Td className="whitespace-nowrap text-zinc-500">{formatDateTime(p.created_at)}</Td>
                   <Td>{p.user_id ? <Link href={`/admin/users/${p.user_id}`} className="text-brand hover:underline">{p.user_email}</Link> : p.user_email}</Td>
                   <Td className="text-zinc-700">{p.course_title}</Td>
-                  <Td className="tabular-nums">{formatPaise(p.amount)}</Td>
+                  <Td className="tabular-nums">{formatPaise(p.amount, p.currency)}</Td>
                   <Td><PaymentStatus status={p.status} /></Td>
                 </tr>
               ))}

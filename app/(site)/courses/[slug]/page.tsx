@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowDown, ShieldCheck } from "lucide-react";
 import { getCourseBySlug, isUserEnrolled } from "@/lib/courses";
 import { getProfile } from "@/lib/auth";
-import { formatDate, formatPrice, getCourseImage } from "@/lib/format";
+import { formatDate, getCourseImage } from "@/lib/format";
+import Price from "@/app/components/Price";
 import { getCourseReviews, summarize } from "@/lib/reviews";
 import ReviewCard from "@/app/components/ReviewCard";
 import Stars from "@/app/components/Stars";
@@ -269,7 +270,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-medium text-white/60">Course fee</p>
-                <p className="mt-1 text-4xl font-bold tracking-tight">{formatPrice(course.price_inr)}</p>
+                <p className="mt-1 text-4xl font-bold tracking-tight"><Price inr={course.price_inr} usd={course.price_usd} /></p>
               </div>
               {course.enrollment_open ? (
                 <span className="rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-semibold text-emerald-200 ring-1 ring-emerald-300/30">

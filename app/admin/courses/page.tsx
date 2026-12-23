@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { query } from "@/lib/db";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, formatUsd } from "@/lib/format";
 import type { Course } from "@/lib/types";
 import { EmptyRow, PageHeader, Table, Td, Th } from "../ui";
 
@@ -58,7 +58,14 @@ export default async function AdminCoursesPage() {
                   {c.is_featured && <span className="badge bg-berry/10 text-berry">Featured</span>}
                 </div>
               </Td>
-              <Td className="tabular-nums">{formatPrice(c.price_inr)}</Td>
+              <Td className="tabular-nums">
+                <div>{formatPrice(c.price_inr)}</div>
+                {c.price_inr > 0 && (
+                  <div className="text-xs text-zinc-500">
+                    {c.price_usd != null ? formatUsd(c.price_usd) : "No USD price"}
+                  </div>
+                )}
+              </Td>
               <Td className="text-zinc-600">{c.enrollment_open ? "Open" : "Closed"}</Td>
               <Td className="tabular-nums">{c.enrollment_count}</Td>
               <Td className="text-zinc-500 tabular-nums">{c.sort_order}</Td>

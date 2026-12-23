@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Clock, MonitorPlay, Tag } from "lucide-react";
-import { formatPrice, getCourseImage } from "@/lib/format";
+import { getCourseImage } from "@/lib/format";
+import Price from "./Price";
 import type { Course } from "@/lib/types";
 
 /* Map software name → a consistent accent colour */
@@ -91,12 +92,12 @@ export default function CourseCard({ course }: { course: Course }) {
           <div>
             {course.enrollment_open ? (
               <span className="text-base font-bold text-ink">
-                {formatPrice(course.price_inr)}
+                <Price inr={course.price_inr} usd={course.price_usd} />
               </span>
             ) : (
               <div>
                 <div className="text-base font-bold text-ink">
-                  {formatPrice(course.price_inr)}
+                  <Price inr={course.price_inr} usd={course.price_usd} />
                 </div>
                 <div className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-zinc-400">
                   Enrolment opening soon

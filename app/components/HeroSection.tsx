@@ -15,7 +15,8 @@ import {
   Pause,
   Play,
 } from "lucide-react";
-import { formatPrice, getCourseImage } from "@/lib/format";
+import { getCourseImage } from "@/lib/format";
+import Price from "./Price";
 import type { Course } from "@/lib/types";
 import ReviewsSlider, { type SliderReview } from "./ReviewsSlider";
 import { marqueeTrack, useMarquee } from "./useMarquee";
@@ -275,7 +276,7 @@ export default function HeroSection({
 
                       <div className="mt-4 flex items-center justify-between border-t border-zinc-100 pt-3">
                         <span className="text-base font-bold text-[#13261b]">
-                          {formatPrice(course.price_inr)}
+                          <Price inr={course.price_inr} usd={course.price_usd} />
                         </span>
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-[#2d4a35] transition-transform group-hover:translate-x-0.5">
                           View course <ArrowRight className="h-3.5 w-3.5" />

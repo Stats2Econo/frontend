@@ -32,7 +32,7 @@ export default async function PaymentsPage() {
                 <tr key={p.id}>
                   <td className="px-5 py-3 whitespace-nowrap text-zinc-600">{formatDateTime(p.created_at)}</td>
                   <td className="px-5 py-3 font-medium text-zinc-800">{p.course_title}</td>
-                  <td className="px-5 py-3 text-zinc-800">{formatPaise(p.amount)}</td>
+                  <td className="px-5 py-3 text-zinc-800">{formatPaise(p.amount, p.currency)}</td>
                   <td className="px-5 py-3"><PaymentStatus status={p.status} /></td>
                   <td className="px-5 py-3 font-mono text-xs text-zinc-500">{p.razorpay_payment_id ?? "—"}</td>
                 </tr>

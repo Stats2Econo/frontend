@@ -166,7 +166,7 @@ export default async function AdminUserPage(props: PageProps<"/admin/users/[id]"
                   <tr key={p.id}>
                     <Td className="whitespace-nowrap text-zinc-500">{formatDateTime(p.created_at)}</Td>
                     <Td>{p.course_title}</Td>
-                    <Td className="tabular-nums">{formatPaise(p.amount)}</Td>
+                    <Td className="tabular-nums">{formatPaise(p.amount, p.currency)}</Td>
                     <Td><PaymentStatus status={p.status} /></Td>
                   </tr>
                 ))}

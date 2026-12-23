@@ -23,7 +23,12 @@ export default async function AdminPaymentsPage(props: PageProps<"/admin/payment
     status === "all"
       ? await query<Payment>("select * from payments order by created_at desc limit 500")
       : await query<Payment>("select * from payments where status = $1 order by created_at desc limit 500", [status]);
-  const total = payments.filter((p) => p.status === "paid").reduce((s, p) => s + p.amount, 0);
+  // INR and USD are totalled separately, never added together.
+  const paid = payments.filter((p) => p.status === "paid");
+  const totalFor = (currency: string) => paid.filter((p) => p.currency === currency).reduce((s, p) => s + p.amount, 0);
+  const totals = (["INR", "USD"] as const)
+    .map((currency) => ({ currency, amount: totalFor(currency) }))
+    .filter((t) => t.amount > 0);
 
   return (
     <div>
@@ -44,9 +49,16 @@ export default async function AdminPaymentsPage(props: PageProps<"/admin/payment
             </Link>
           ))}
         </div>
-        {total > 0 && (
+        {totals.length > 0 && (
           <div className="text-sm text-zinc-600">
-            Total collected: <span className="font-semibold text-ink tabular-nums">{formatPaise(total)}</span>
+            Total collected:{" "}
+            {totals.map((t, i) => (
+              <span key={t.currency}>
+                {i > 0 && " · "}
+                <span className="font-semibold text-ink tabular-nums">{formatPaise(t.amount, t.currency)}</span>
+                <span className="text-zinc-500"> ({t.currency})</span>
+              </span>
+            ))}
           </div>
         )}
       </div>
@@ -74,7 +86,7 @@ export default async function AdminPaymentsPage(props: PageProps<"/admin/payment
                 )}
               </Td>
               <Td>{p.course_title}</Td>
-              <Td className="tabular-nums">{formatPaise(p.amount)}</Td>
+              <Td className="tabular-nums">{formatPaise(p.amount, p.currency)}</Td>
               <Td><PaymentStatus status={p.status} /></Td>
               <Td className="font-mono text-xs text-zinc-500">
                 <div>{p.razorpay_order_id}</div>

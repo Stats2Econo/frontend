@@ -6,13 +6,35 @@ const inr = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 0,
 });
 
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+
 export function formatPrice(rupees: number) {
   return rupees === 0 ? "Free" : inr.format(rupees);
 }
 
-/** Razorpay amounts are stored in paise. */
-export function formatPaise(paise: number) {
-  return inr.format(paise / 100);
+export function formatUsd(dollars: number) {
+  return usd.format(dollars);
+}
+
+/** Price for one visitor: free stays free, USD when a USD price is given, otherwise INR. */
+export function formatPriceFor(rupees: number, dollars: number | null) {
+  if (rupees === 0) return "Free";
+  return dollars != null ? usd.format(dollars) : inr.format(rupees);
+}
+
+/** True for the time zones a browser in India reports. */
+export function isIndianTimeZone(tz: string | null | undefined) {
+  return tz === "Asia/Kolkata" || tz === "Asia/Calcutta";
+}
+
+/** Razorpay amounts are stored in the currency's minor unit (paise or cents). */
+export function formatPaise(minor: number, currency = "INR") {
+  return (currency === "USD" ? usd : inr).format(minor / 100);
 }
 
 export function formatDate(value: string | null | undefined) {

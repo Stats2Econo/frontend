@@ -21,7 +21,8 @@ function credentials() {
 }
 
 export async function createRazorpayOrder(input: {
-  amount: number; // paise
+  amount: number; // minor unit: paise or cents
+  currency: "INR" | "USD";
   receipt: string;
   notes: Record<string, string>;
 }): Promise<RazorpayOrder> {
@@ -32,7 +33,7 @@ export async function createRazorpayOrder(input: {
       "Content-Type": "application/json",
       Authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString("base64")}`,
     },
-    body: JSON.stringify({ ...input, currency: "INR" }),
+    body: JSON.stringify(input),
     cache: "no-store",
   });
   if (!res.ok) {

@@ -89,6 +89,16 @@ export async function saveCourse(_prev: FormState | undefined, fd: FormData): Pr
   const price = int(fd, "price_inr", -1);
   if (price < 0) return { error: "Price must be 0 or more." };
 
+  // USD price: blank or 0 means no USD price (stored as null; the database rejects 0).
+  const usdRaw = str(fd, "price_usd");
+  let priceUsd: number | null = null;
+  if (usdRaw) {
+    const parsed = /^\d+(\.\d+)?$/.test(usdRaw) ? Number(usdRaw) : Number.NaN;
+    if (!Number.isFinite(parsed) || parsed >= 1e8) return { error: "US$ price must be a valid amount, 0 or more." };
+    const rounded = Math.round(parsed * 100) / 100;
+    priceUsd = rounded > 0 ? rounded : null;
+  }
+
   const syllabus = lectureProgramme(fd);
   if (typeof syllabus === "string") return { error: syllabus };
 
@@ -106,6 +116,7 @@ export async function saveCourse(_prev: FormState | undefined, fd: FormData): Pr
     start_date: nullable(fd, "start_date"),
     end_date: nullable(fd, "end_date"),
     price_inr: price,
+    price_usd: priceUsd,
     // pg would send a JS array as a Postgres array, so jsonb goes as a JSON string.
     syllabus: JSON.stringify(syllabus),
     prerequisites: str(fd, "prerequisites"),
