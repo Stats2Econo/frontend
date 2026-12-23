@@ -15,6 +15,8 @@ import EnrollButton from "./EnrollButton";
 const HERO = "#1f3b29";
 const NAVY = "#0f1d3d";
 const GREEN = "#2e7d4f";
+/** Payment slip: a shade deeper than the hero green. */
+const SLIP = "#183323";
 const PAGE = "#e9eef5";
 const MUTED = "#4a5b75";
 
@@ -262,7 +264,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
         >
           <div
             className="flex h-full flex-col overflow-y-auto rounded-none p-6 text-white shadow-none lg:rounded-t-2xl lg:rounded-b-none lg:p-7 lg:shadow-xl"
-            style={{ backgroundColor: NAVY }}
+            style={{ backgroundColor: SLIP }}
           >
             <div className="flex items-start justify-between gap-4">
               <div>

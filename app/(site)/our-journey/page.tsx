@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import JourneyHero from "../../components/JourneyHero";
+import JourneyMilestones from "../../components/JourneyMilestones";
 import PeopleSection from "../../components/PeopleSection";
 
 export const metadata: Metadata = { title: "Our Journey" };
@@ -55,7 +55,7 @@ const POEM = [
 
 function Section({ eyebrow, title, children }: { eyebrow?: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-14 md:mt-16">
+    <section className="mt-14 first:mt-0 md:mt-16 md:first:mt-0">
       {eyebrow && <div className="eyebrow">{eyebrow}</div>}
       <h2 className="mt-2 text-xl font-semibold tracking-tight text-ink sm:text-2xl">{title}</h2>
       <div className="mt-4 space-y-4 leading-relaxed text-zinc-700">{children}</div>
@@ -66,40 +66,18 @@ function Section({ eyebrow, title, children }: { eyebrow?: string; title: string
 export default function OurJourneyPage() {
   return (
     <div className="flex-1 bg-[#fafafa]">
-      <JourneyHero />
+      <header className="border-b border-zinc-200 bg-white">
+        <div className="mx-auto max-w-3xl px-6 py-14 text-center md:py-20">
+          <div className="eyebrow">About Stats2Econo</div>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">Our Journey</h1>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-zinc-600">
+            From a small group of researchers and economics students in Chandigarh in 2011 to classrooms across India
+            and abroad: what we learned about teaching applied statistics and econometrics, and how we teach it.
+          </p>
+        </div>
+      </header>
+
       <article className="mx-auto max-w-3xl px-6 py-12 md:py-16">
-        <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Our Journey</h1>
-        <p className="mt-4 leading-relaxed text-zinc-700">
-          Our journey begins in 2011. After two years of theoretical training and three years of applied training in
-          econometrics and empirical research methods from Panjab University and Jawaharlal Nehru University, we started
-          an applied-skills program with a small group of researchers and economics students in Chandigarh. For the first
-          two years, we had a small number of participants. But we learned the need for such courses. We also discovered
-          the challenges in providing such highly demanding and empirical research-oriented courses.
-        </p>
-
-        <Section title="From 2016 to 2020">
-          <p>
-            We subsequently worked with scholars from different universities and colleges from Haryana, Panjab,
-            Chandigarh and Himachal to understand their difficulties in learning or acquiring applied skills in
-            statistics and econometrics. In these two years, we also got to work with two private universities in Punjab
-            and two colleges in Chandigarh to train their Economics and Commerce students in these applied skills.
-          </p>
-          <p>
-            From this 9-year teaching-learning journey, we found what’s needed to help scholars and students of
-            economics and other allied streams in empirical research. In short, it’s making courses to not only help
-            theoretical understanding but also provide practical training in these applied skills. At the same time,
-            lower fees are essential so that a maximum number of students and scholars can access these courses. Our
-            first challenge was standardizing content which fulfills the needs of as many students and research scholars
-            in academic and corporate circles as possible. Simultaneously, building trust among students, scholars,
-            working professionals and faculty members is critical to overcoming these challenges.
-          </p>
-          <p>
-            Another unexpected challenge was marketing the fee structure and the need for these skills. Due to the
-            numerous online educational platforms, it&apos;s tough to distinguish ourselves from others and display the
-            effort going into making these applied courses.
-          </p>
-        </Section>
-
         <Section title="Major Challenges in Teaching and Learning Statistical and Econometric Tools">
           <ol className="space-y-4">
             {CHALLENGES.map((text, i) => (
@@ -118,76 +96,11 @@ export default function OurJourneyPage() {
             <p key={text}>{text}</p>
           ))}
         </Section>
+      </article>
 
-        <Section title="A few events in our journey helped us to overcome all these challenges">
-          <p>
-            We organized a National workshop on NSSO UNIT LEVEL DATA EXTRACTION in February 2020, at Akal University
-            (Bathinda, Punjab). This was our first successful event. Almost thirty participants from 8 different states
-            joined this workshop. Faculty, along with research scholars, joined this workshop.
-          </p>
-          <p>
-            Then, we realized that it&apos;s not a problem in one region. Across states, the situation is more or less the
-            same. An alarming number of research scholars and students lack applied research skills. Either these courses
-            are very expensive or otherwise inaccessible. One of the main reasons is the scarcity of experts training
-            researchers and students in these applied skills.
-          </p>
-        </Section>
+      <JourneyMilestones />
 
-        <Section title="A Pandemic as an Opportunity (2020 onward)">
-          <p>
-            In August 2020, with the help of Prof. Shveta Singh IIT Delhi, Dr Navneet Kaur Manchanda (World Bank
-            Consultant), Research Scholar Harmanender Singh (Panjab University) and Gaibul Preet (University of
-            Hyderabad), we organised our First 5-Day Online NSSO UNIT LEVEL DATA EXTRACTION WORKSHOP. Almost 25 scholars
-            from different universities joined this workshop. This was our first independent Online workshop. With this,
-            we learned how to overcome the challenge of teaching applied skills online. Not only did we successfully
-            conduct the workshop, but we also continuously provided individual support to all the participants during all
-            the practical sessions to overcome errors.
-          </p>
-          <p>
-            Just after the Online NSSO UNIT LEVEL DATA EXTRACTION WORKSHOP in September 2020, we started our
-            four-month–long Statistical and Econometric training program for students and researchers. Twenty-four
-            participants from eleven different states and twelve different institutes joined our program. It helped us to
-            understand the challenges of online teaching-learning and improve our content and delivery. During this
-            tenure, we registered STATS2ECONO as STATS2ECONO APPLIED RESEARCH Pvt. Ltd, to help participants with smooth
-            transactions and issue certificates.
-          </p>
-          <p>
-            Afterwards, we completed nine more online series of Statistical and Econometric Analysis courses of four
-            months each (One offline as well), and twelve more NSSO ONLINE UNIT LEVEL DATA EXTRACTION WORKSHOPS (Two
-            offline).
-          </p>
-        </Section>
-
-        <Section title="A Few of Our Achievements in the past nine years">
-          <p>
-            We have trained more than 600 participants, including students, scholars, faculty members and working
-            professionals from nearly 65 universities and 20 plus countries. It also includes many institutes of National
-            Importance (Central universities/IITs etc.) and scholars from countries like Germany, Italy, France,
-            Malaysia, Saudi Arabia, Canada, USA and the Netherlands.
-          </p>
-          <p>
-            We successfully provided these courses with almost 50 to 70 per cent concession for scholars and students.
-            For the coming times too, we will cover all the taxes on behalf of participants, which is approx. 30 to 40
-            per cent of the fee.
-          </p>
-          <p>
-            STATS2ECONO is now running 5 courses to fulfil our promise of covering as many applied skills in empirical
-            research as possible. This is approx. 200 to 220 hours of training programs. In the coming years, we will add
-            one more course to help beginners with mathematical and statistical skills.
-          </p>
-          <p>
-            To help scholars from India, we completed 15 workshops to train scholars in big national surveys with skills
-            like extraction, merging, append, reshaping, weight and many other required skills for these large data
-            sets. We almost extracted more than 15 rounds from the past 30 years of data. We have also started guiding
-            scholars to utilize other data sets like IHDS and DHS.
-          </p>
-          <p>
-            Recently, STATS2ECONO also got an opportunity from a few universities to train their students and scholars
-            offline. In the coming years, we expect more such opportunities from academic institutions. And also getting
-            small consulting projects from organizations.
-          </p>
-        </Section>
-
+      <article className="mx-auto max-w-3xl px-6 py-12 md:py-16">
         <Section title="Our Vision">
           <p>
             Every student or scholar who needs such skills in academic or corporate circles can learn such subjects
