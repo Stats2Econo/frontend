@@ -80,7 +80,7 @@ export default function GallerySection() {
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-zinc-600">
-            Snapshots from our offline university workshops, faculty development programmes and training programmes in India and abroad.
+            Snapshots from our offline university workshops, faculty development programmes and training programmes.
           </p>
         </div>
 

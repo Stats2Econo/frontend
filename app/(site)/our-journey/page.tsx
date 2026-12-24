@@ -72,7 +72,8 @@ export default function OurJourneyPage() {
           <h1 className="mt-3 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">Our Journey</h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-zinc-600">
             From a small group of researchers and economics students in Chandigarh in 2011 to classrooms across India
-            and abroad: what we learned about teaching applied statistics and econometrics, and how we teach it.
+            and participants from around the world: what we learned about teaching applied statistics and
+            econometrics, and how we teach it.
           </p>
         </div>
       </header>

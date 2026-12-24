@@ -101,8 +101,8 @@ export default function JourneyMilestones() {
             Our journey, in classrooms across the region
           </h2>
           <p className="mt-4 leading-relaxed text-zinc-600">
-            Alongside our online programmes, we have been invited to teach on campuses in India and abroad. A few of
-            those moments.
+            Alongside our online programmes, which bring together participants from around the world, we have been
+            invited to teach on university campuses across India. A few of those moments.
           </p>
         </div>
 
